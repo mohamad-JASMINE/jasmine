@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JASMINE – Devam & Bordro Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f2ee; --surface:#fff; --surface2:#eeebe5; --border:#ddd9d0;
+  --accent:#18181b; --gold:#b8922a; --gold-lt:#f5e9cc; --gold-bg:#fdf6e7;
+  --green:#1a6645; --green-lt:#d4eddf; --red:#b91c1c; --red-lt:#fde8e8;
+  --blue:#1d4ed8; --blue-lt:#dbeafe;
+  --text:#18181b; --text2:#57534e; --text3:#a8a29e;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --sh2:0 8px 32px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+
+/* ══ LOGIN ══ */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#0f0f0f 0%,#1c1408 55%,#0f0f0f 100%);
+}
+.lc{
+  width:400px;background:rgba(255,255,255,.03);border:1px solid rgba(184,146,42,.3);
+  border-radius:20px;padding:48px 40px;box-shadow:0 32px 80px rgba(0,0,0,.5);
+  backdrop-filter:blur(16px);
+}
+.lc-logo{text-align:center;margin-bottom:32px}
+.lc-icon{
+  width:56px;height:56px;margin:0 auto 14px;
+  background:linear-gradient(135deg,#b8922a,#e8c96a);
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:26px;box-shadow:0 6px 20px rgba(184,146,42,.35)
+}
+.lc-name{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;letter-spacing:5px}
+.lc-sub{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:2px;margin-top:5px}
+.lc label{display:block;font-size:10px;font-weight:600;color:rgba(255,255,255,.4);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+.lc select,.lc input{
+  width:100%;padding:12px 14px;margin-bottom:18px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;
+  outline:none;transition:border-color .2s
+}
+.lc select:focus,.lc input:focus{border-color:rgba(184,146,42,.7)}
+.lc select option{background:#1c1408}
+.lc-btn{
+  width:100%;padding:13px;background:linear-gradient(135deg,#b8922a,#e0c060);
+  border:none;border-radius:9px;color:#1a0f00;font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px;
+  transition:all .2s;box-shadow:0 4px 14px rgba(184,146,42,.3)
+}
+.lc-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(184,146,42,.4)}
+.lc-err{color:#fc8181;font-size:12px;text-align:center;margin-top:10px;display:none}
+
+/* ══ SHELL ══ */
+#app{display:none;flex-direction:column;min-height:100vh}
+
+/* ══ HEADER ══ */
+.hdr{
+  background:var(--accent);color:#fff;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 8px rgba(0,0,0,.3)
+}
+.hdr-l{display:flex;align-items:center;gap:14px}
+.hdr-icon{
+  width:34px;height:34px;background:linear-gradient(135deg,#b8922a,#e0c060);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px
+}
+.hdr-brand{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;letter-spacing:4px}
+.hdr-sep{width:1px;height:20px;background:rgba(255,255,255,.12)}
+.hdr-uname{font-size:13px;color:rgba(255,255,255,.55)}
+.hdr-badge{
+  font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:.3px;
+  background:rgba(184,146,42,.2);color:#e0c060
+}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.hdr-date{font-size:11px;color:rgba(255,255,255,.35)}
+.btn-out{
+  padding:7px 14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:7px;color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;
+  font-size:12px;cursor:pointer;transition:all .2s
+}
+.btn-out:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/* ══ TABS ══ */
+.tabs{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 28px;display:flex;gap:2px;overflow-x:auto
+}
+.tab{
+  padding:14px 18px;font-size:13px;font-weight:500;color:var(--text2);
+  cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap
+}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--accent);border-bottom-color:var(--gold);font-weight:600}
+
+/* ══ MAIN ══ */
+.main{padding:28px;max-width:1440px;margin:0 auto;flex:1}
+.sec{display:none}
+.sec.on{display:block;animation:fi .2s}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ STAT CARDS ══ */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.sc{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:20px;box-shadow:var(--sh)
+}
+.sc-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.sc-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:700}
+.sc-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.c-gold{color:var(--gold)} .c-green{color:var(--green)} .c-red{color:var(--red)} .c-blue{color:var(--blue)}
+
+/* ══ SECTION HEADER ══ */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.sh-t{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.sh-s{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* ══ FORM CARD ══ */
+.fc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:var(--sh)}
+.fc-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px;
+  padding-bottom:12px;border-bottom:1px solid var(--border)}
+.fr{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+select,input[type=date],input[type=time],input[type=text],input[type=password],input[type=number]{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;
+  outline:none;transition:border-color .2s
+}
+select:focus,input:focus{border-color:var(--gold)}
+select option{background:#fff}
+
+/* ══ OVERTIME ══ */
+.ot-wrap{display:flex;align-items:center;gap:9px}
+.ot-sw{
+  width:42px;height:23px;background:var(--border);border-radius:12px;
+  position:relative;border:none;cursor:pointer;transition:background .25s;flex-shrink:0
+}
+.ot-sw::after{
+  content:'';position:absolute;width:17px;height:17px;background:#fff;
+  border-radius:50%;top:3px;left:3px;transition:transform .25s;
+  box-shadow:0 1px 3px rgba(0,0,0,.2)
+}
+.ot-sw.on{background:var(--gold)}
+.ot-sw.on::after{transform:translateX(19px)}
+
+/* ══ BUTTONS ══ */
+.btn{
+  padding:9px 18px;border-radius:8px;border:none;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .18s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px
+}
+.btn-prim{background:var(--accent);color:#fff}.btn-prim:hover{background:#333}
+.btn-gold{background:linear-gradient(135deg,#b8922a,#ddb94a);color:#fff;font-weight:600}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(184,146,42,.3)}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text3)}
+.btn-del{background:var(--red-lt);color:var(--red);border:1px solid #fca5a5}
+.btn-del:hover{background:#fca5a5}
+.btn-edit{background:var(--blue-lt);color:var(--blue);border:1px solid #93c5fd}
+.btn-edit:hover{background:#bfdbfe}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* ══ TABLE ══ */
+.tw{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--surface2)}
+thead th{
+  padding:11px 14px;font-size:10px;font-weight:700;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.8px;text-align:left;
+  border-bottom:1px solid var(--border);white-space:nowrap
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
+.td-name{font-weight:600}
+.td-mono{font-family:'DM Sans',sans-serif;font-variant-numeric:tabular-nums}
+.tr-absent td{color:var(--text3)!important;background:#fdfafa!important}
+.tr-absent .td-name{color:var(--red)!important;opacity:.7}
+
+/* ══ BADGE ══ */
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap
+}
+.bg-green{background:var(--green-lt);color:var(--green)}
+.bg-red{background:var(--red-lt);color:var(--red)}
+.bg-gold{background:var(--gold-lt);color:#92690a}
+.bg-gray{background:var(--surface2);color:var(--text3)}
+.bg-blue{background:var(--blue-lt);color:var(--blue)}
+
+/* ══ SEARCH ══ */
+.srch{position:relative}
+.srch input{padding-left:34px;width:210px}
+.srch-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none}
+
+/* ══ PAYROLL BANNER ══ */
+.pb{
+  background:linear-gradient(135deg,#18181b 0%,#2d1f08 100%);
+  border-radius:14px;padding:22px 26px;margin-bottom:22px;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  box-shadow:var(--sh2)
+}
+.pb-block{}
+.pb-lbl{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:3px}
+.pb-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#e0c060}
+.pb-val-sm{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff}
+.mn{display:flex;align-items:center;gap:10px}
+.mn button{
+  width:30px;height:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:7px;color:#fff;cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;transition:background .2s
+}
+.mn button:hover{background:rgba(255,255,255,.18)}
+.mn-disp{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;min-width:165px;text-align:center;color:#fff}
+
+/* ══ EMPTY ══ */
+.empty{text-align:center;padding:52px 16px;color:var(--text3)}
+.empty-ic{font-size:36px;margin-bottom:10px}
+.empty-tx{font-size:13px}
+
+/* ══ MODAL ══ */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:16px
+}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:30px;width:460px;max-width:100%;box-shadow:var(--sh2)
+}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--text2);margin-bottom:22px}
+.modal-fields{display:flex;flex-direction:column;gap:14px}
+.modal-row{display:flex;gap:12px}
+.modal-row .fg{flex:1}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ══ NOTIF ══ */
+.notif{
+  position:fixed;bottom:22px;right:22px;background:var(--surface);
+  border:1px solid var(--border);border-radius:11px;padding:12px 18px;
+  font-size:13px;display:flex;align-items:center;gap:9px;box-shadow:var(--sh2);
+  transform:translateY(70px);opacity:0;transition:all .3s;z-index:9999;max-width:300px
+}
+.notif.show{transform:translateY(0);opacity:1}
+.notif.ok{border-left:3px solid var(--green)}
+.notif.err{border-left:3px solid var(--red)}
+.notif.warn{border-left:3px solid var(--gold)}
+
+/* ══ DIVIDER ══ */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ══ INFO BOX ══ */
+.infobox{
+  border-radius:10px;padding:12px 16px;font-size:12px;display:flex;align-items:flex-start;gap:10px;margin-bottom:16px
+}
+.infobox-blue{background:var(--blue-lt);border:1px solid #93c5fd;color:var(--blue)}
+.infobox-gold{background:var(--gold-bg);border:1px solid #e0c060;color:#7a5500}
+
+@media(max-width:768px){
+  .main{padding:14px}.hdr{padding:0 14px}.tabs{padding:0 14px}
+  .fr{flex-direction:column}.modal-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+  <div class="lc">
+    <div class="lc-logo">
+      <div class="lc-icon">🌸</div>
+      <div class="lc-name">JASMINE</div>
+      <div class="lc-sub">DEVAM & BORDRO SİSTEMİ</div>
+    </div>
+    <label>Kullanıcı</label>
+    <select id="lUser">
+      <option value="">— Seçin —</option>
+      <option value="volkan">Volkan</option>
+      <option value="ebuhamza">Ebu Hamza</option>
+      <option value="muhammed">Muhammed</option>
+      <option value="alaa">Alaa</option>
+    </select>
+    <label>Şifre</label>
+    <input type="password" id="lPass" placeholder="••••" onkeydown="if(event.key==='Enter')login()">
+    <button class="lc-btn" onclick="login()">GİRİŞ YAP →</button>
+    <div class="lc-err" id="lErr">Hatalı şifre veya kullanıcı</div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-l">
+      <div class="hdr-icon">🌸</div>
+      <div class="hdr-brand">JASMINE</div>
+      <div class="hdr-sep"></div>
+      <div>
+        <div class="hdr-uname" id="hUser"></div>
+        <div class="hdr-badge" id="hRole"></div>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <div class="hdr-date" id="hDate"></div>
+      <button class="btn-out" onclick="logout()">Çıkış</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabBar"></div>
+  <div class="main">
+
+    <!-- ── DEVAM KAYDI ── -->
+    <div class="sec" id="sec-devam">
+      <div class="stats" id="dashStats"></div>
+
+      <div class="fc">
+        <div class="fc-title">📋 Yeni Devam Girişi</div>
+        <div class="fr">
+          <div class="fg">
+            <div class="fl">Tarih</div>
+            <input type="date" id="aDate">
+          </div>
+          <div class="fg">
+            <div class="fl">Çalışan</div>
+            <select id="aEmp" style="min-width:190px"><option value="">— Seçin —</option></select>
+          </div>
+          <div class="fg">
+            <div class="fl">Durum</div>
+            <select id="aStatus" onchange="onStatusChange()">
+              <option value="present">✅ Mevcut</option>
+              <option value="absent">❌ Devamsız</option>
+            </select>
+          </div>
+          <div class="fg" id="aInWrap">
+            <div class="fl">Giriş</div>
+            <input type="time" id="aIn" value="08:30">
+          </div>
+          <div class="fg" id="aOutWrap">
+            <div class="fl">Çıkış</div>
+            <input type="time" id="aOut" value="18:30">
+          </div>
+          <div class="fg" id="aOtWrap">
+            <div class="fl">Fazla Mesai</div>
+            <div class="ot-wrap">
+              <button class="ot-sw" id="otBtn" onclick="toggleOT()"></button>
+              <span id="otLbl" style="font-size:13px;color:var(--text2)">Hayır</span>
+            </div>
+          </div>
+          <div style="align-self:flex-end;display:flex;gap:8px">
+            <button class="btn btn-gold" onclick="saveAtt()">＋ Kaydet</button>
+            <button class="btn btn-ghost" onclick="saveAllPresent()">✓ Tümü Mevcut</button>
+            <button class="btn btn-ghost" onclick="openBulkOT()" style="color:var(--gold);border-color:var(--gold)">⚡ Toplu Fazla Mesai</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- today list -->
+      <div class="sh">
+        <div>
+          <div class="sh-t" id="todayTitle">Günlük Kayıtlar</div>
+          <div class="sh-s" id="todaySub"></div>
+        </div>
+        <div class="srch"><span class="srch-ic">🔍</span>
+          <input type="text" id="aSearch" placeholder="Çalışan ara..." oninput="renderToday()">
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Çalışan Adı</th><th>Tarih</th>
+            <th>Giriş</th><th>Çıkış</th><th>Çalışma</th>
+            <th>Durum</th><th>FM</th><th>İşlem</th>
+          </tr></thead>
+          <tbody id="todayTb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ÇALIŞANLAR ── -->
+    <div class="sec" id="sec-calisanlar">
+      <div class="sh">
+        <div><div class="sh-t">Çalışan Yönetimi</div><div class="sh-s">Personel listesi ve yeni kayıt</div></div>
+      </div>
+      <div class="fc" id="addEmpCard">
+        <div class="fc-title">＋ Yeni Çalışan Ekle</div>
+        <div class="fr">
+          <div class="fg"><div class="fl">Ad Soyad</div><input type="text" id="nName" placeholder="Tam adı girin"></div>
+          <div class="fg" id="nBaseWrap"><div class="fl">Temel Maaş (₺)</div><input type="number" id="nBase" placeholder="0" min="0"></div>
+          <div class="fg" id="nFoodWrap"><div class="fl">Yemek Yrd/gün (₺)</div><input type="number" id="nFood" value="5000" min="0"></div>
+          <div class="fg" id="nTransWrap"><div class="fl">Ulaşım Yrd/gün (₺)</div><input type="number" id="nTrans" value="4000" min="0"></div>
+          <div style="align-self:flex-end"><button class="btn btn-gold" onclick="addEmp()">＋ Ekle</button></div>
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Ad Soyad</th><th>Temel Maaş</th>
+            <th>Yemek/Gün</th><th>Ulaşım/Gün</th>
+            <th>Aylık Paket *</th><th>FM Günlük Tutarı</th><th>İşlem</th>
+          </tr></thead>
+          <tbody id="empTb"></tbody>
+        </table>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:10px">* Tam çalışma ayı (26 gün) baz alınarak hesaplanmıştır.</div>
+    </div>
+
+    <!-- ── KAYITLAR ── -->
+    <div class="sec" id="sec-kayitlar">
+      <div class="sh">
+        <div><div class="sh-t">Devam Kayıtları</div><div class="sh-s" id="recCount"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="srch"><span class="srch-ic">🔍</span>
+            <input type="text" id="rSearch" placeholder="Ara..." oninput="renderRec()">
+          </div>
+          <select id="rEmp" onchange="renderRec()"><option value="">Tüm Çalışanlar</option></select>
+          <input type="date" id="rFrom" onchange="renderRec()" title="Başlangıç tarihi">
+          <input type="date" id="rTo" onchange="renderRec()" title="Bitiş tarihi">
+          <button class="btn btn-ghost btn-sm" onclick="clearRecFilters()">✕ Temizle</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Çalışan Adı</th><th>Tarih</th>
+            <th>Giriş</th><th>Çıkış</th><th>Çalışma</th>
+            <th>Durum</th><th>FM</th><th>Kaydeden</th><th>İşlem</th>
+          </tr></thead>
+          <tbody id="recTb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── BORDRO ── -->
+    <div class="sec" id="sec-bordro">
+      <div class="sh">
+        <div><div class="sh-t">Maaş Bordrosu</div><div class="sh-s">Aylık detaylı maaş hesaplama raporu</div></div>
+        <div class="mn">
+          <button onclick="chMonth(-1)">‹</button>
+          <div class="mn-disp" id="mnDisp"></div>
+          <button onclick="chMonth(1)">›</button>
+        </div>
+      </div>
+
+      <div class="infobox infobox-gold">
+        ℹ️ <span>Hesaplama: <strong>Temel Maaş ÷ 24 gün</strong> = günlük ücret. Fazla mesai = günlük × 1.5. Yemek (5.000₺) ve ulaşım (4.000₺) aylık sabit — devamsız gün başına günlük payı düşülür. Devamsız gün temel maaştan da kesilir.</span>
+      </div>
+
+      <div class="pb">
+        <div class="pb-block">
+          <div class="pb-lbl">BU AY TOPLAM BORDRO</div>
+          <div class="pb-val" id="pbTotal">—</div>
+        </div>
+        <div class="pb-block">
+          <div class="pb-lbl">TOPLAM ÇALIŞAN</div>
+          <div class="pb-val-sm" id="pbEmpN">—</div>
+        </div>
+        <div class="pb-block">
+          <div class="pb-lbl">TOPLAM ÇALIŞILAN GÜN</div>
+          <div class="pb-val-sm" id="pbDays">—</div>
+        </div>
+        <div class="pb-block">
+          <div class="pb-lbl">TOPLAM FM GÜNÜ</div>
+          <div class="pb-val-sm" id="pbOT">—</div>
+        </div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Çalışan Adı</th>
+            <th title="Normal çalışılan gün">Normal Gün</th>
+            <th title="Fazla mesai günü">FM Günü</th>
+            <th title="Devamsız gün">Devamsız</th>
+            <th title="Temel maaştan kazanılan tutar">Temel Kazanç</th>
+            <th title="Fazla mesai ek ücreti (0.5×günlük)">FM Ek Ücreti</th>
+            <th title="Yemek yardımı (çalışılan gün × günlük)">Yemek Yrd</th>
+            <th title="Ulaşım yardımı (çalışılan gün × günlük)">Ulaşım Yrd</th>
+            <th title="Toplam net ödeme">NET TOPLAM</th>
+          </tr></thead>
+          <tbody id="bordroTb"></tbody>
+          <tfoot id="bordroFoot"></tfoot>
+        </table>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:10px">
+        * FM Ek Ücreti = Fazla mesai günü başına günlük ücretin %50 farkı (temel zaten dahildir). Örnek: Günlük 1.000₺ → FM günü 1.500₺ (ek 500₺ gösterilir).
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ NOTIF ══ -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════
+const PASS = '1234';
+const WORK_DAYS = 24; // aylık baz iş günü
+
+const USERS = {
+  volkan:   { name:'Volkan',    role:'supervisor', visIds:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] },
+  ebuhamza: { name:'Ebu Hamza', role:'supervisor', visIds:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] },
+  muhammed: { name:'Muhammed',  role:'admin',      visIds:null },
+  alaa:     { name:'Alaa',      role:'viewer',     visIds:null },
+};
+
+const ROLE_TABS = {
+  admin:      [{id:'devam',lbl:'📋 Devam Kaydı'},{id:'calisanlar',lbl:'👥 Çalışanlar'},{id:'kayitlar',lbl:'📅 Kayıtlar'},{id:'bordro',lbl:'💰 Bordro'}],
+  supervisor: [{id:'devam',lbl:'📋 Devam Kaydı'},{id:'calisanlar',lbl:'👥 Çalışanlar'},{id:'kayitlar',lbl:'📅 Kayıtlar'}],
+  viewer:     [{id:'kayitlar',lbl:'📅 Kayıtlar'}],
+};
+
+const ROLE_LABEL = { admin:'Sistem Yöneticisi', supervisor:'Üretim Müdürü', viewer:'Görüntüleyici' };
+const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let curUser = null;
+let otOn    = false;
+let curM    = new Date().getMonth();
+let curY    = new Date().getFullYear();
+
+// ══════════════════════════════════════════════════
+// GOOGLE SHEETS SYNC
+// ══════════════════════════════════════════════════
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwDd-VB0AIXnzUi76mQTMdZ_zSsn92PmUY8TOWJA-LisAiy4VYLbG2hB5lZQt4u5ej1/exec';
+
+let syncTimeout = null;
+let isSyncing = false;
+
+function showSyncStatus(msg, type='ok'){
+  let el = document.getElementById('syncStatus');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'syncStatus';
+    el.style.cssText = 'position:fixed;top:66px;right:16px;z-index:500;font-size:11px;padding:5px 12px;border-radius:20px;font-weight:600;transition:all .3s;';
+    document.body.appendChild(el);
+  }
+  if(type==='loading'){
+    el.style.background='#fef3c7'; el.style.color='#92400e'; el.style.border='1px solid #fde68a';
+    el.textContent='🔄 جاري الحفظ...';
+  } else if(type==='ok'){
+    el.style.background='#d1fae5'; el.style.color='#065f46'; el.style.border='1px solid #6ee7b7';
+    el.textContent='✅ محفوظ';
+    setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.style.opacity='1',1000); }, 2000);
+  } else {
+    el.style.background='#fee2e2'; el.style.color='#991b1b'; el.style.border='1px solid #fca5a5';
+    el.textContent='❌ ' + msg;
+  }
+}
+
+async function pushToSheet(){
+  if(isSyncing) return;
+  isSyncing = true;
+  showSyncStatus('', 'loading');
+  try {
+    const payload = { emps, att, attIdCtr, empIdCtr };
+    await fetch(SHEET_URL, {
+      method:'POST',
+      body: JSON.stringify({ action:'save', payload }),
+      headers:{'Content-Type':'text/plain'}
+    });
+    showSyncStatus('', 'ok');
+  } catch(err){
+    showSyncStatus('فشل الاتصال');
+  }
+  isSyncing = false;
+}
+
+async function pullFromSheet(){
+  try {
+    const res = await fetch(SHEET_URL + '?t=' + Date.now());
+    const text = await res.text();
+    if(!text || text==='{}'|| text==='') return false;
+    const data = JSON.parse(text);
+    if(data.emps) { emps = data.emps; empIdCtr = data.empIdCtr || (Math.max(0,...emps.map(e=>e.id))+1); }
+    if(data.att)  { att = data.att; attIdCtr = data.attIdCtr || (att.length+1); }
+    return true;
+  } catch(err){
+    return false;
+  }
+}
+
+function schedulePush(){
+  clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(pushToSheet, 600);
+}
+
+// Auto-refresh every 30 seconds to get updates from other devices
+setInterval(async ()=>{
+  if(!curUser) return;
+  const ok = await pullFromSheet();
+  if(ok){
+    fillSelects();
+    renderStats(); renderToday(); renderRec(); renderBordro();
+  }
+}, 30000);
+
+// ── EMPLOYEES ──
+const DEFAULT_EMPS = [
+    {id:1,  name:'Samer',                 base:36000, food:5000, tr:4000},
+    {id:2,  name:'Alaa Krkr',             base:33000, food:5000, tr:4000},
+    {id:3,  name:'Ebu Kenan',             base:47000, food:5000, tr:4000},
+    {id:4,  name:'Fadi',                  base:36000, food:5000, tr:4000},
+    {id:5,  name:'Muhammed El-Iraki',     base:43000, food:5000, tr:4000},
+    {id:6,  name:'Raşid Zeka',            base:43000, food:5000, tr:4000},
+    {id:7,  name:'Sena Hadid',            base:26000, food:5000, tr:4000},
+    {id:8,  name:'Selam El-Muhammed',     base:26000, food:5000, tr:4000},
+    {id:9,  name:'Hulud El-Hilaf',        base:26000, food:5000, tr:4000},
+    {id:10, name:'Rifat El-Fenik',        base:26000, food:5000, tr:4000},
+    {id:11, name:'Muhammed Dabgan',       base:33000, food:5000, tr:4000},
+    {id:12, name:'Eymen Emin Mistuda',    base:43000, food:5000, tr:4000},
+    {id:13, name:'Muhammed El-Ancarani',  base:33000, food:5000, tr:4000},
+    {id:14, name:'Raid',                  base:33000, food:5000, tr:4000},
+    {id:15, name:'Abdurrahman',           base:33000, food:5000, tr:4000},
+    {id:16, name:'Tevfik',                base:36000, food:5000, tr:4000},
+    {id:17, name:'Mahmud',                base:33000, food:5000, tr:4000},
+    {id:18, name:'Muhammed Ebu Hamze',    base:70000, food:0,    tr:0},
+    {id:19, name:'Muhammed El-Magrabi',   base:70000, food:0,    tr:0},
+    {id:20, name:'Bilal Safiye',          base:50000, food:0,    tr:0},
+    {id:21, name:'Berae Mekiye',          base:50000, food:0,    tr:0},
+    {id:22, name:'Tavkan',                base:87720, food:0,    tr:0},
+];
+
+let emps = DEFAULT_EMPS;
+let empIdCtr = 23;
+
+// ── ATTENDANCE ──
+let att = [];
+let attIdCtr = 1;
+
+// ══════════════════════════════════════════════════
+// PERSIST — يحفظ على Google Sheets
+// ══════════════════════════════════════════════════
+function saveEmps(){ schedulePush(); }
+function saveAtt(){ schedulePush(); }
+
+// ══════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════
+function pad2(n){ return String(n).padStart(2,'0'); }
+function todayISO(){
+  const d=new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+}
+function fmtDate(s){
+  if(!s) return '—';
+  const [y,m,d]=s.split('-');
+  return `${d}.${m}.${y}`;
+}
+function calcHrs(inT,outT){
+  if(!inT||!outT) return null;
+  const [ih,im]=inT.split(':').map(Number);
+  const [oh,om]=outT.split(':').map(Number);
+  const diff=(oh*60+om)-(ih*60+im);
+  return diff>0 ? diff/60 : null;
+}
+function fmtHrs(h){
+  if(h===null||h===undefined) return '—';
+  const hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  return `${hh}s ${pad2(mm)}d`;
+}
+function fmtTL(n){
+  return Math.round(n).toLocaleString('tr-TR') + ' ₺';
+}
+function getEmp(id){ return emps.find(e=>e.id===id); }
+function visEmps(){
+  if(!curUser) return emps;
+  const ids=USERS[curUser].visIds;
+  if(ids===null) return emps;
+  return emps.filter(e=>ids.includes(e.id)||(e.addedBy===curUser));
+}
+function isSupervisor(){ return curUser && USERS[curUser].role==='supervisor'; }
+function isAdmin(){ return curUser && USERS[curUser].role==='admin'; }
+
+function notify(msg, type='ok'){
+  const el=document.getElementById('notif');
+  el.className=`notif show ${type}`;
+  const ic=type==='ok'?'✅':type==='warn'?'⚠️':'❌';
+  el.innerHTML=`${ic} ${msg}`;
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.className='notif',3200);
+}
+
+// ══════════════════════════════════════════════════
+// LOGIN / LOGOUT
+// ══════════════════════════════════════════════════
+function login(){
+  const u=document.getElementById('lUser').value;
+  const p=document.getElementById('lPass').value;
+  const err=document.getElementById('lErr');
+  if(!u||!USERS[u]){ err.style.display='block'; err.textContent='Kullanıcı seçin'; return; }
+  if(p!==PASS){ err.style.display='block'; err.textContent='Hatalı şifre'; return; }
+  err.style.display='none';
+  curUser=u;
+  startApp();
+}
+function logout(){
+  curUser=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('lPass').value='';
+  document.getElementById('lUser').value='';
+}
+
+// ══════════════════════════════════════════════════
+// START APP
+// ══════════════════════════════════════════════════
+async function startApp(){
+  document.getElementById('loginScreen').style.display='none';
+  const shell=document.getElementById('app');
+  shell.style.display='flex';
+
+  const u=USERS[curUser];
+  document.getElementById('hUser').textContent=u.name;
+  document.getElementById('hRole').textContent=ROLE_LABEL[u.role];
+  document.getElementById('hDate').textContent=
+    new Date().toLocaleDateString('tr-TR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('mnDisp').textContent=`${MONTHS[curM]} ${curY}`;
+
+  buildTabs(u.role);
+
+  // أظهر رسالة تحميل
+  showSyncStatus('loading', 'loading');
+
+  // حمّل البيانات من Google Sheets
+  await pullFromSheet();
+
+  fillSelects();
+  document.getElementById('aDate').value=todayISO();
+
+  const first=ROLE_TABS[u.role][0].id;
+  showTab(first);
+  showSyncStatus('', 'ok');
+}
+
+// ══════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════
+function buildTabs(role){
+  const bar=document.getElementById('tabBar');
+  bar.innerHTML='';
+  ROLE_TABS[role].forEach(t=>{
+    const d=document.createElement('div');
+    d.className='tab'; d.textContent=t.lbl; d.id='tab-'+t.id;
+    d.onclick=()=>showTab(t.id);
+    bar.appendChild(d);
+  });
+}
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  const tb=document.getElementById('tab-'+id);
+  if(tb) tb.classList.add('on');
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  const sec=document.getElementById('sec-'+id);
+  if(sec) sec.classList.add('on');
+  // Render
+  if(id==='devam'){ renderStats(); renderToday(); }
+  if(id==='calisanlar') renderEmps();
+  if(id==='kayitlar') renderRec();
+  if(id==='bordro') renderBordro();
+}
+
+// ══════════════════════════════════════════════════
+// FILL SELECTS
+// ══════════════════════════════════════════════════
+function fillSelects(){
+  const vis=visEmps();
+  // attendance employee select
+  const ae=document.getElementById('aEmp');
+  ae.innerHTML='<option value="">— Seçin —</option>';
+  vis.forEach(e=>{ ae.innerHTML+=`<option value="${e.id}">${e.name}</option>`; });
+  // records filter
+  const re=document.getElementById('rEmp');
+  re.innerHTML='<option value="">Tüm Çalışanlar</option>';
+  (isAdmin()||USERS[curUser].role==='viewer' ? emps : vis)
+    .forEach(e=>{ re.innerHTML+=`<option value="${e.id}">${e.name}</option>`; });
+}
+
+// ══════════════════════════════════════════════════
+// OVERTIME TOGGLE
+// ══════════════════════════════════════════════════
+function toggleOT(){
+  otOn=!otOn;
+  document.getElementById('otBtn').classList.toggle('on',otOn);
+  const lbl=document.getElementById('otLbl');
+  lbl.textContent=otOn?'Evet – Fazla Mesai (×1.5)':'Hayır';
+  lbl.style.color=otOn?'var(--gold)':'var(--text2)';
+}
+function onStatusChange(){
+  const show=document.getElementById('aStatus').value==='present';
+  ['aInWrap','aOutWrap','aOtWrap'].forEach(id=>{
+    document.getElementById(id).style.display=show?'':'none';
+  });
+}
+
+// ══════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════
+function renderStats(){
+  const t=todayISO();
+  const vis=visEmps();
+  const todayRecs=att.filter(r=>r.date===t&&vis.find(e=>e.id===r.empId));
+  const present=todayRecs.filter(r=>r.status==='present').length;
+  const absent=todayRecs.filter(r=>r.status==='absent').length;
+  const ot=todayRecs.filter(r=>r.isOT).length;
+  const notRec=vis.length-todayRecs.length;
+  document.getElementById('dashStats').innerHTML=`
+    <div class="sc"><div class="sc-lbl">Bugün Mevcut</div><div class="sc-val c-green">${present}</div><div class="sc-sub">çalışıyor</div></div>
+    <div class="sc"><div class="sc-lbl">Bugün Devamsız</div><div class="sc-val c-red">${absent}</div><div class="sc-sub">kayıtlı</div></div>
+    <div class="sc"><div class="sc-lbl">Fazla Mesai</div><div class="sc-val c-gold">${ot}</div><div class="sc-sub">bugün</div></div>
+    <div class="sc"><div class="sc-lbl">Kaydedilmedi</div><div class="sc-val c-blue">${notRec}</div><div class="sc-sub">kişi bekliyor</div></div>
+    <div class="sc"><div class="sc-lbl">Toplam Personel</div><div class="sc-val">${vis.length}</div><div class="sc-sub">kayıtlı</div></div>
+  `;
+}
+
+// ══════════════════════════════════════════════════
+// SAVE ATTENDANCE
+// ══════════════════════════════════════════════════
+function saveAtt(){
+  const date=document.getElementById('aDate').value;
+  const empId=parseInt(document.getElementById('aEmp').value);
+  const status=document.getElementById('aStatus').value;
+  const inT=document.getElementById('aIn').value;
+  const outT=document.getElementById('aOut').value;
+
+  if(!date){ notify('Tarih seçin','err'); return; }
+  if(!empId){ notify('Çalışan seçin','err'); return; }
+
+  // Duplicate check
+  if(att.find(r=>r.empId===empId&&r.date===date)){
+    notify(`${getEmp(empId).name} için bu tarihte zaten kayıt var. Düzenlemek için kalem simgesini kullanın.`,'warn');
+    return;
+  }
+  // Time validation
+  if(status==='present'&&inT&&outT&&inT>=outT){
+    notify('Çıkış saati giriş saatinden önce olamaz','err'); return;
+  }
+
+  att.push({
+    id:attIdCtr++, empId, date, status,
+    inTime: status==='present'?inT:'',
+    outTime: status==='present'?outT:'',
+    isOT: status==='present'&&otOn,
+    addedBy: curUser,
+    addedAt: new Date().toISOString()
+  });
+  saveAtt();
+
+  // Reset
+  document.getElementById('aEmp').value='';
+  if(otOn) toggleOT();
+
+  notify(`${getEmp(empId).name} — ${status==='present'?'Mevcut':'Devamsız'} kaydedildi`);
+  renderStats(); renderToday();
+}
+
+function saveAllPresent(){
+  const date=document.getElementById('aDate').value;
+  if(!date){ notify('Tarih seçin','err'); return; }
+  let n=0;
+  visEmps().forEach(e=>{
+    if(!att.find(r=>r.empId===e.id&&r.date===date)){
+      att.push({id:attIdCtr++,empId:e.id,date,status:'present',
+        inTime:'08:30',outTime:'18:30',isOT:false,
+        addedBy:curUser,addedAt:new Date().toISOString()});
+      n++;
+    }
+  });
+  saveAtt();
+  notify(n>0?`${n} çalışan mevcut kaydedildi`:`Tümü zaten kayıtlı`,'ok');
+  renderStats(); renderToday();
+}
+
+// ══════════════════════════════════════════════════
+// TODAY TABLE
+// ══════════════════════════════════════════════════
+function renderToday(){
+  const date=document.getElementById('aDate').value;
+  const q=(document.getElementById('aSearch').value||'').toLowerCase();
+  const vis=visEmps();
+
+  document.getElementById('todayTitle').textContent=`${fmtDate(date)} Kayıtları`;
+
+  // Count info
+  const all=att.filter(r=>r.date===date&&vis.find(e=>e.id===r.empId));
+  const p=all.filter(r=>r.status==='present').length;
+  const ab=all.filter(r=>r.status==='absent').length;
+  document.getElementById('todaySub').textContent=
+    all.length?`${p} mevcut · ${ab} devamsız · ${vis.length-all.length} kayıt yok`:'Henüz kayıt girilmedi';
+
+  let recs=all.filter(r=>{
+    const e=getEmp(r.empId);
+    return e&&(!q||e.name.toLowerCase().includes(q));
+  });
+  // Sort by name
+  recs.sort((a,b)=>getEmp(a.empId).name.localeCompare(getEmp(b.empId).name));
+
+  const tb=document.getElementById('todayTb');
+  if(!recs.length){
+    tb.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="empty-ic">📋</div><div class="empty-tx">Bu tarih için kayıt yok</div></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML=recs.map((r,i)=>{
+    const e=getEmp(r.empId);
+    const isAbs=r.status==='absent';
+    const hrs=isAbs?null:calcHrs(r.inTime,r.outTime);
+    const hrsStr=isAbs?'—':fmtHrs(hrs);
+    const hrsBadge=hrs!==null?(hrs>=10?'bg-green':hrs>=8?'bg-gold':'bg-red'):'bg-gray';
+    return `<tr class="${isAbs?'tr-absent':''}">
+      <td style="color:var(--text3)">${i+1}</td>
+      <td class="td-name">${e.name}</td>
+      <td class="td-mono">${fmtDate(r.date)}</td>
+      <td class="td-mono">${isAbs?'—':r.inTime||'—'}</td>
+      <td class="td-mono">${isAbs?'—':r.outTime||'—'}</td>
+      <td><span class="badge ${hrsBadge}">${hrsStr}</span></td>
+      <td>${isAbs?'<span class="badge bg-red">❌ Devamsız</span>':'<span class="badge bg-green">✅ Mevcut</span>'}</td>
+      <td>${isAbs?'<span class="badge bg-gray">—</span>':(r.isOT?'<span class="badge bg-gold">⚡ FM</span>':'<span class="badge bg-gray">Normal</span>')}</td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-edit btn-sm" onclick="openEdit(${r.id})">✏️</button>
+        <button class="btn btn-del btn-sm" onclick="delRec(${r.id})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// RECORDS TABLE
+// ══════════════════════════════════════════════════
+function renderRec(){
+  const q=(document.getElementById('rSearch').value||'').toLowerCase();
+  const ef=parseInt(document.getElementById('rEmp').value)||0;
+  const from=document.getElementById('rFrom').value;
+  const to=document.getElementById('rTo').value;
+  const vis=visEmps();
+
+  let recs=[...att]
+    .filter(r=>vis.find(e=>e.id===r.empId))
+    .sort((a,b)=>b.date.localeCompare(a.date)||getEmp(a.empId).name.localeCompare(getEmp(b.empId).name));
+
+  if(ef) recs=recs.filter(r=>r.empId===ef);
+  if(from) recs=recs.filter(r=>r.date>=from);
+  if(to) recs=recs.filter(r=>r.date<=to);
+  if(q) recs=recs.filter(r=>{const e=getEmp(r.empId);return e&&e.name.toLowerCase().includes(q);});
+
+  document.getElementById('recCount').textContent=`${recs.length} kayıt listeleniyor`;
+
+  const canEdit=isSupervisor()||isAdmin();
+  const tb=document.getElementById('recTb');
+  if(!recs.length){
+    tb.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="empty-ic">📅</div><div class="empty-tx">Kayıt bulunamadı</div></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML=recs.map((r,i)=>{
+    const e=getEmp(r.empId);
+    const isAbs=r.status==='absent';
+    const hrs=isAbs?null:calcHrs(r.inTime,r.outTime);
+    const addedUser=r.addedBy?USERS[r.addedBy]?.name||r.addedBy:'—';
+    return `<tr class="${isAbs?'tr-absent':''}">
+      <td style="color:var(--text3)">${i+1}</td>
+      <td class="td-name">${e.name}</td>
+      <td class="td-mono">${fmtDate(r.date)}</td>
+      <td class="td-mono">${isAbs?'—':r.inTime||'—'}</td>
+      <td class="td-mono">${isAbs?'—':r.outTime||'—'}</td>
+      <td>${isAbs?'<span class="badge bg-gray">—</span>':`<span class="badge ${hrs!==null?(hrs>=10?'bg-green':hrs>=8?'bg-gold':'bg-red'):'bg-gray'}">${fmtHrs(hrs)}</span>`}</td>
+      <td>${isAbs?'<span class="badge bg-red">❌ Devamsız</span>':'<span class="badge bg-green">✅ Mevcut</span>'}</td>
+      <td>${isAbs?'<span class="badge bg-gray">—</span>':(r.isOT?'<span class="badge bg-gold">⚡ FM</span>':'<span class="badge bg-gray">Normal</span>')}</td>
+      <td style="font-size:11px;color:var(--text3)">${addedUser}</td>
+      <td style="display:flex;gap:4px">
+        ${canEdit?`<button class="btn btn-edit btn-sm" onclick="openEdit(${r.id})">✏️</button>
+        <button class="btn btn-del btn-sm" onclick="delRec(${r.id})">🗑</button>`:'—'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function clearRecFilters(){
+  document.getElementById('rSearch').value='';
+  document.getElementById('rEmp').value='';
+  document.getElementById('rFrom').value='';
+  document.getElementById('rTo').value='';
+  renderRec();
+}
+
+// ══════════════════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════════════════
+function delRec(id){
+  const r=att.find(x=>x.id===id);
+  if(!r) return;
+  const e=getEmp(r.empId);
+  if(!confirm(`⚠️ Silme Onayı\n\nÇalışan: ${e.name}\nTarih: ${fmtDate(r.date)}\nDurum: ${r.status==='present'?'Mevcut':'Devamsız'}\n\nBu kaydı silmek istediğinize emin misiniz?`)) return;
+  att=att.filter(x=>x.id!==id);
+  saveAtt();
+  renderStats(); renderToday(); renderRec();
+  notify('Kayıt silindi');
+}
+
+// ══════════════════════════════════════════════════
+// EDIT MODAL
+// ══════════════════════════════════════════════════
+function openEdit(id){
+  const r=att.find(x=>x.id===id);
+  if(!r) return;
+  const e=getEmp(r.empId);
+  const isAbs=r.status==='absent';
+  const timeVis=isAbs?'none':'';
+
+  // Remove old modal
+  document.getElementById('editModal')?.remove();
+
+  const m=document.createElement('div');
+  m.className='modal-bg'; m.id='editModal';
+  m.innerHTML=`
+    <div class="modal">
+      <div class="modal-title">✏️ Kaydı Düzenle</div>
+      <div class="modal-sub">${e.name} &nbsp;·&nbsp; ${fmtDate(r.date)}</div>
+      <div class="modal-fields">
+        <div class="fg">
+          <div class="fl">Durum</div>
+          <select id="eStatus" onchange="editStatusChange()">
+            <option value="present" ${!isAbs?'selected':''}>✅ Mevcut</option>
+            <option value="absent"  ${isAbs?'selected':''}>❌ Devamsız</option>
+          </select>
+        </div>
+        <div class="modal-row" id="eTimeRow" style="display:${timeVis}">
+          <div class="fg">
+            <div class="fl">Giriş Saati</div>
+            <input type="time" id="eIn" value="${r.inTime||'08:30'}">
+          </div>
+          <div class="fg">
+            <div class="fl">Çıkış Saati</div>
+            <input type="time" id="eOut" value="${r.outTime||'18:30'}">
+          </div>
+        </div>
+        <div class="fg" id="eOtRow" style="display:${timeVis}">
+          <div class="fl">Fazla Mesai</div>
+          <select id="eOT">
+            <option value="0" ${!r.isOT?'selected':''}>Normal Gün</option>
+            <option value="1" ${r.isOT?'selected':''}>⚡ Fazla Mesai (×1.5)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="document.getElementById('editModal').remove()">İptal</button>
+        <button class="btn btn-gold" onclick="saveEdit(${id})">💾 Kaydet</button>
+      </div>
+    </div>
+  `;
+  m.addEventListener('click',ev=>{if(ev.target===m) m.remove();});
+  document.body.appendChild(m);
+}
+
+function editStatusChange(){
+  const show=document.getElementById('eStatus').value==='present';
+  document.getElementById('eTimeRow').style.display=show?'':'none';
+  document.getElementById('eOtRow').style.display=show?'':'none';
+}
+
+function saveEdit(id){
+  const r=att.find(x=>x.id===id);
+  if(!r) return;
+  const status=document.getElementById('eStatus').value;
+  const inT=document.getElementById('eIn')?.value||'';
+  const outT=document.getElementById('eOut')?.value||'';
+
+  if(status==='present'&&inT&&outT&&inT>=outT){
+    notify('Çıkış saati giriş saatinden önce olamaz','err'); return;
+  }
+
+  r.status=status;
+  r.inTime=status==='present'?inT:'';
+  r.outTime=status==='present'?outT:'';
+  r.isOT=status==='present'&&document.getElementById('eOT')?.value==='1';
+  r.editedBy=curUser;
+  r.editedAt=new Date().toISOString();
+
+  saveAtt();
+  document.getElementById('editModal')?.remove();
+  renderStats(); renderToday(); renderRec(); renderBordro();
+  notify('Kayıt güncellendi ✓');
+}
+
+// ══════════════════════════════════════════════════
+// EMPLOYEES
+// ══════════════════════════════════════════════════
+function renderEmps(){
+  const canEdit=isSupervisor()||isAdmin();
+  const showSalary=isAdmin(); // فقط محمد يشوف الرواتب
+  document.getElementById('addEmpCard').style.display=canEdit?'':'none';
+  // Süpervizörler maaş alanlarını görmez
+  ['nBaseWrap','nFoodWrap','nTransWrap'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display=showSalary?'':'none';
+  });
+  const vis=visEmps();
+
+  // Update table headers based on role
+  const thead = document.querySelector('#sec-calisanlar table thead tr');
+  if(showSalary){
+    thead.innerHTML=`<th>#</th><th>Ad Soyad</th><th>Temel Maaş</th>
+      <th>Yemek/Gün</th><th>Ulaşım/Gün</th>
+      <th>Aylık Paket *</th><th>FM Günlük Tutarı</th><th>İşlem</th>`;
+  } else {
+    thead.innerHTML=`<th>#</th><th>Ad Soyad</th><th>İşlem</th>`;
+  }
+
+  document.getElementById('empTb').innerHTML=vis.map((e,i)=>{
+    const daily=e.base/WORK_DAYS;
+    const otDaily=daily*1.5;
+    const monthlyPkg = e.base + e.food + e.tr;
+    if(showSalary){
+      return `<tr>
+        <td style="color:var(--text3)">${i+1}</td>
+        <td class="td-name">${e.name}</td>
+        <td class="td-mono">${fmtTL(e.base)}</td>
+        <td class="td-mono" style="color:var(--green)">${e.food>0?fmtTL(e.food):'—'}</td>
+        <td class="td-mono" style="color:var(--blue)">${e.tr>0?fmtTL(e.tr):'—'}</td>
+        <td class="td-mono" style="font-weight:600">${fmtTL(monthlyPkg)}</td>
+        <td class="td-mono" style="color:var(--gold)">${fmtTL(otDaily)}</td>
+        <td>${canEdit?`<button class="btn btn-del btn-sm" onclick="removeEmp(${e.id})">🗑 Sil</button>`:'—'}</td>
+      </tr>`;
+    } else {
+      return `<tr>
+        <td style="color:var(--text3)">${i+1}</td>
+        <td class="td-name">${e.name}</td>
+        <td>${canEdit?`<button class="btn btn-del btn-sm" onclick="removeEmp(${e.id})">🗑 Sil</button>`:'—'}</td>
+      </tr>`;
+    }
+  }).join('');
+}
+
+function addEmp(){
+  const name=document.getElementById('nName').value.trim();
+  const showSal=isAdmin();
+  const base=showSal?(parseFloat(document.getElementById('nBase').value)||0):0;
+  const food=showSal?(parseFloat(document.getElementById('nFood').value)||0):5000;
+  const tr=showSal?(parseFloat(document.getElementById('nTrans').value)||0):4000;
+  if(!name){ notify('Ad Soyad gerekli','err'); return; }
+  if(showSal&&(!base||base<=0)){ notify('Geçerli bir maaş girin','err'); return; }
+  if(emps.find(e=>e.name.toLowerCase()===name.toLowerCase())){
+    notify('Bu isimde çalışan zaten mevcut','warn'); return;
+  }
+  emps.push({id:empIdCtr++,name,base,food,tr,addedBy:curUser});
+  saveEmps(); fillSelects(); renderEmps();
+  document.getElementById('nName').value='';
+  if(showSal) document.getElementById('nBase').value='';
+  notify(`${name} çalışan listesine eklendi`);
+}
+
+function removeEmp(id){
+  const e=getEmp(id);
+  if(!e) return;
+  const hasAtt=att.find(r=>r.empId===id);
+  if(!confirm(`⚠️ "${e.name}" silinecek.${hasAtt?'\n\nBu çalışana ait devam kayıtları da etkilenecektir.':''}\n\nDevam etmek istiyor musunuz?`)) return;
+  emps=emps.filter(x=>x.id!==id);
+  saveEmps(); fillSelects(); renderEmps(); renderBordro();
+  notify(`${e.name} silindi`);
+}
+
+// ══════════════════════════════════════════════════
+// PAYROLL
+// ══════════════════════════════════════════════════
+function chMonth(d){
+  curM+=d;
+  if(curM>11){curM=0;curY++;}
+  if(curM<0){curM=11;curY--;}
+  document.getElementById('mnDisp').textContent=`${MONTHS[curM]} ${curY}`;
+  renderBordro();
+}
+
+function renderBordro(){
+  const mRecs=att.filter(r=>{
+    const [y,m]=r.date.split('-').map(Number);
+    return y===curY&&m-1===curM;
+  });
+
+  let grandTotal=0, grandNormal=0, grandOT=0, grandDays=0;
+
+  const rows=emps.map((emp,i)=>{
+    const recs=mRecs.filter(r=>r.empId===emp.id);
+    const normalDays    = recs.filter(r=>r.status==='present'&&!r.isOT).length;
+    const otDays        = recs.filter(r=>r.status==='present'&&r.isOT).length;
+    const absentNormal  = recs.filter(r=>r.status==='absent'&&!r.isOT).length; // غياب يوم عادي → خصم
+    const absentOT      = recs.filter(r=>r.status==='absent'&&r.isOT).length;  // غياب يوم إضافي → لا خصم ولا إضافة
+    const absentDays    = absentNormal + absentOT;
+    const workedDays    = normalDays + otDays;
+
+    // Calculations
+    const dailyBase = emp.base / WORK_DAYS;
+    const dailyFood = emp.food / WORK_DAYS;
+    const dailyTr   = emp.tr   / WORK_DAYS;
+
+    const baseEarned = workedDays * dailyBase;       // أجر أيام الحضور الفعلية
+    const otExtra    = otDays * dailyBase * 0.5;     // زيادة 50% أيام الإضافي الحاضرة فقط
+    // خصم الغياب: فقط أيام الغياب العادية تُخصم (غياب يوم إضافي لا يُخصم)
+    const foodEarned = emp.food > 0 ? Math.max(0, emp.food - absentNormal * dailyFood) : 0;
+    const trEarned   = emp.tr   > 0 ? Math.max(0, emp.tr   - absentNormal * dailyTr)   : 0;
+
+    const total = baseEarned + otExtra + foodEarned + trEarned;
+
+    grandTotal+=total;
+    grandNormal+=normalDays;
+    grandOT+=otDays;
+    grandDays+=workedDays;
+
+    const hasData=recs.length>0;
+    return `<tr style="${!hasData?'opacity:.45':''}">
+      <td style="color:var(--text3)">${i+1}</td>
+      <td class="td-name">${emp.name}</td>
+      <td style="text-align:center">${hasData?normalDays:'—'}</td>
+      <td style="text-align:center">${otDays>0?`<span class="badge bg-gold">${otDays}</span>`:(hasData?'0':'—')}</td>
+      <td style="text-align:center">${absentDays>0?`<span class="badge bg-red">${absentDays}</span>`:(hasData?'0':'—')}</td>
+      <td class="td-mono">${hasData?fmtTL(baseEarned):'—'}</td>
+      <td class="td-mono" style="color:var(--gold)">${otDays>0?fmtTL(otExtra):'—'}</td>
+      <td class="td-mono" style="color:var(--green)">${hasData&&emp.food>0?fmtTL(foodEarned):'—'}</td>
+      <td class="td-mono" style="color:var(--blue)">${hasData&&emp.tr>0?fmtTL(trEarned):'—'}</td>
+      <td class="td-mono" style="font-weight:700;font-size:14px;color:var(--text)">${hasData?fmtTL(total):'—'}</td>
+    </tr>`;
+  }).join('');
+
+  // Footer total row
+  const foot=`<tr style="background:var(--surface2);font-weight:700;border-top:2px solid var(--border)">
+    <td colspan="2" style="font-family:'Syne',sans-serif;font-size:13px;padding:13px 14px">TOPLAM</td>
+    <td style="text-align:center;padding:13px 14px">${grandNormal}</td>
+    <td style="text-align:center;padding:13px 14px">${grandOT>0?`<span class="badge bg-gold">${grandOT}</span>`:grandOT}</td>
+    <td style="padding:13px 14px">—</td>
+    <td colspan="4" style="padding:13px 14px"></td>
+    <td class="td-mono" style="font-size:15px;color:var(--accent);padding:13px 14px">${fmtTL(grandTotal)}</td>
+  </tr>`;
+
+  document.getElementById('bordroTb').innerHTML=rows;
+  document.getElementById('bordroFoot').innerHTML=foot;
+  document.getElementById('pbTotal').textContent=fmtTL(grandTotal);
+  document.getElementById('pbEmpN').textContent=emps.length;
+  document.getElementById('pbDays').textContent=grandDays;
+  document.getElementById('pbOT').textContent=grandOT;
+}
+
+// ══════════════════════════════════════════════════
+// BULK OVERTIME
+// ══════════════════════════════════════════════════
+function openBulkOT(){
+  const date = document.getElementById('aDate').value;
+  if(!date){ notify('Önce tarih seçin','err'); return; }
+  document.getElementById('bulkOTModal')?.remove();
+
+  const vis = visEmps();
+  const empRows = vis.map(e=>{
+    const existing = att.find(r=>r.empId===e.id&&r.date===date);
+    const isPresent = existing?.status==='present';
+    const isOT = existing?.isOT;
+    const hasRecord = !!existing;
+    return `<tr id="botr-${e.id}">
+      <td style="padding:8px 12px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" value="${e.id}" class="bot-chk" ${isOT?'checked':''} 
+            ${!isPresent&&hasRecord?'disabled title="Devamsız kayıtlı"':''}>
+          <span style="font-weight:500;${!isPresent&&hasRecord?'color:var(--text3)':''}">${e.name}</span>
+          ${isOT?'<span class="badge bg-gold" style="font-size:10px">Zaten FM</span>':''}
+          ${!isPresent&&hasRecord?'<span class="badge bg-red" style="font-size:10px">Devamsız</span>':''}
+          ${!hasRecord?'<span class="badge bg-gray" style="font-size:10px">Kayıt yok</span>':''}
+        </label>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const m = document.createElement('div');
+  m.className='modal-bg'; m.id='bulkOTModal';
+  m.innerHTML=`
+    <div class="modal" style="width:520px;max-height:85vh;display:flex;flex-direction:column">
+      <div class="modal-title">⚡ Toplu Fazla Mesai</div>
+      <div class="modal-sub">${fmtDate(date)} tarihi — Fazla mesai uygulanacak çalışanları seçin</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn btn-ghost btn-sm" onclick="bulkChkAll(true)">Tümünü Seç</button>
+        <button class="btn btn-ghost btn-sm" onclick="bulkChkAll(false)">Tümünü Kaldır</button>
+      </div>
+      <div style="overflow-y:auto;flex:1;border:1px solid var(--border);border-radius:10px">
+        <table style="width:100%"><tbody>${empRows}</tbody></table>
+      </div>
+      <div class="infobox infobox-gold" style="margin-top:14px;margin-bottom:0">
+        ℹ️ Seçili çalışanlar için fazla mesai uygulanır (×1.5). Kaydı olmayan çalışanlar otomatik <strong>Mevcut + FM</strong> olarak kaydedilir.
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="document.getElementById('bulkOTModal').remove()">İptal</button>
+        <button class="btn btn-gold" onclick="saveBulkOT('${date}')">⚡ Uygula</button>
+      </div>
+    </div>
+  `;
+  m.addEventListener('click',ev=>{if(ev.target===m) m.remove();});
+  document.body.appendChild(m);
+}
+
+function bulkChkAll(state){
+  document.querySelectorAll('.bot-chk:not(:disabled)').forEach(c=>c.checked=state);
+}
+
+function saveBulkOT(date){
+  const checked=[...document.querySelectorAll('.bot-chk:checked')].map(c=>parseInt(c.value));
+  const unchecked=[...document.querySelectorAll('.bot-chk:not(:checked):not(:disabled)')].map(c=>parseInt(c.value));
+
+  if(!checked.length){ notify('Hiç çalışan seçmediniz','warn'); return; }
+
+  let added=0, updated=0, removedOT=0;
+
+  // Apply OT to checked
+  checked.forEach(empId=>{
+    const existing=att.find(r=>r.empId===empId&&r.date===date);
+    if(existing){
+      if(existing.status==='present'){ existing.isOT=true; updated++; }
+    } else {
+      att.push({id:attIdCtr++,empId,date,status:'present',
+        inTime:'08:30',outTime:'18:30',isOT:true,
+        addedBy:curUser,addedAt:new Date().toISOString()});
+      added++;
+    }
+  });
+
+  // Remove OT from unchecked (that were previously OT)
+  unchecked.forEach(empId=>{
+    const existing=att.find(r=>r.empId===empId&&r.date===date);
+    if(existing&&existing.isOT){ existing.isOT=false; removedOT++; }
+  });
+
+  saveAtt();
+  document.getElementById('bulkOTModal').remove();
+
+  let msg=`${checked.length} çalışana fazla mesai uygulandı`;
+  if(added) msg+=` (${added} yeni kayıt)`;
+  if(removedOT) msg+=` · ${removedOT} kişiden FM kaldırıldı`;
+  notify(msg);
+  renderStats(); renderToday(); renderRec(); renderBordro();
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+document.getElementById('aDate').value=todayISO();
+</script>
+</body>
+</html>

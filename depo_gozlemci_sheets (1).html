@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JASMINE — Depo Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0e14;
+  --s1:       #111720;
+  --s2:       #182030;
+  --border:   #1e2d42;
+  --border2:  #243550;
+  --blue:     #3b82f6;
+  --blue-dim: #1d4ed8;
+  --green:    #22c55e;
+  --red:      #ef4444;
+  --amber:    #f59e0b;
+  --cyan:     #06b6d4;
+  --text:     #e2e8f0;
+  --text2:    #94a3b8;
+  --text3:    #475569;
+  --font:     'DM Sans', sans-serif;
+  --display:  'Syne', sans-serif;
+  --mono:     'DM Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+
+/* ─── LOGIN (Jasmine Gold Style) ─── */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#0f0f0f 0%,#1c1408 55%,#0f0f0f 100%);
+}
+.lc{
+  width:400px;background:rgba(255,255,255,.03);border:1px solid rgba(184,146,42,.3);
+  border-radius:20px;padding:48px 40px;box-shadow:0 32px 80px rgba(0,0,0,.5);
+  backdrop-filter:blur(16px);
+}
+.lc-logo{text-align:center;margin-bottom:32px}
+.lc-icon{
+  width:56px;height:56px;margin:0 auto 14px;
+  background:linear-gradient(135deg,#b8922a,#e8c96a);
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:26px;box-shadow:0 6px 20px rgba(184,146,42,.35);
+}
+.lc-name{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;letter-spacing:5px}
+.lc-sub{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:2px;margin-top:5px}
+.lc label{display:block;font-size:10px;font-weight:600;color:rgba(255,255,255,.4);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+.lc select,.lc input[type=text],.lc input[type=password]{
+  width:100%;padding:12px 14px;margin-bottom:18px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;
+  outline:none;transition:border-color .2s;
+}
+.lc select:focus,.lc input[type=text]:focus,.lc input[type=password]:focus{border-color:rgba(184,146,42,.7)}
+.lc select option{background:#1c1408}
+.lc-btn{
+  width:100%;padding:13px;background:linear-gradient(135deg,#b8922a,#e0c060);
+  border:none;border-radius:9px;color:#1a0f00;font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px;
+  transition:all .2s;box-shadow:0 4px 14px rgba(184,146,42,.3);
+}
+.lc-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(184,146,42,.4)}
+.lc-err{color:#fc8181;font-size:12px;text-align:center;margin-top:10px;display:none}
+
+/* ─── MAIN APP ─── */
+#app{display:none}
+.topbar{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{font-family:var(--display);font-size:15px;font-weight:800}
+.topbar-role{ display:none !important; 
+  font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;
+  background:rgba(59,130,246,.15);color:var(--blue);border:1px solid rgba(59,130,246,.3);
+}
+.topbar-role.keeper{background:rgba(34,197,94,.12);color:var(--green);border-color:rgba(34,197,94,.3)}
+.topbar-role.owner{background:rgba(245,158,11,.12);color:var(--amber);border-color:rgba(245,158,11,.3)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-date{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.btn-logout{
+  background:transparent;border:1px solid var(--border2);color:var(--text2);
+  padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:var(--font);transition:all .15s;
+}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* ─── NAV ─── */
+.nav{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:0 20px;display:flex;gap:0;overflow-x:auto;
+}
+.nav-btn{
+  padding:12px 18px;font-size:13px;font-weight:500;cursor:pointer;
+  border:none;background:transparent;color:var(--text2);
+  border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;
+  font-family:var(--font);
+}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* ─── MAIN ─── */
+.main{padding:20px;max-width:1200px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+
+/* ─── STAT GRID ─── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:20px}
+.stat-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
+  position:relative;overflow:hidden;
+}
+.stat-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px;
+}
+.sc-blue::after{background:var(--blue)}
+.sc-green::after{background:var(--green)}
+.sc-amber::after{background:var(--amber)}
+.sc-red::after{background:var(--red)}
+.sc-cyan::after{background:var(--cyan)}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:6px}
+.stat-val{font-family:var(--mono);font-size:26px;font-weight:500;line-height:1}
+.sv-blue{color:var(--blue)}.sv-green{color:var(--green)}.sv-amber{color:var(--amber)}
+.sv-red{color:var(--red)}.sv-cyan{color:var(--cyan)}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:5px}
+
+/* ─── CARD ─── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}
+.card-title{
+  font-family:var(--display);font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--text3);margin-bottom:14px;
+}
+
+/* ─── FORM ─── */
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.fgroup{display:flex;flex-direction:column;gap:5px}
+.fgroup label{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3)}
+.fgroup input,.fgroup select,.fgroup textarea{
+  background:var(--bg);border:1px solid var(--border2);border-radius:7px;
+  color:var(--text);padding:9px 12px;font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s;
+}
+.fgroup input:focus,.fgroup select:focus{border-color:var(--blue)}
+.fgroup select option{background:var(--s2)}
+
+/* ─── BUTTONS ─── */
+.btn{
+  padding:9px 18px;border-radius:7px;border:none;cursor:pointer;
+  font-size:13px;font-weight:600;font-family:var(--font);transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-dim)}
+.btn-green{background:var(--green);color:#0a0e14}
+.btn-green:hover{filter:brightness(1.1)}
+.btn-amber{background:var(--amber);color:#0a0e14}
+.btn-amber:hover{filter:brightness(1.1)}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* ─── TABLE ─── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{
+  background:var(--s2);padding:8px 12px;text-align:left;
+  font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);
+  border-bottom:1px solid var(--border);
+}
+tbody tr{border-bottom:1px solid rgba(30,45,66,.6);transition:background .1s}
+tbody tr:hover{background:var(--s2)}
+tbody td{padding:9px 12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;font-family:var(--mono)}
+.t-in{background:rgba(34,197,94,.12);color:var(--green)}
+.t-out{background:rgba(239,68,68,.12);color:var(--red)}
+.t-prod{background:rgba(59,130,246,.12);color:var(--blue)}
+.t-sale{background:rgba(245,158,11,.12);color:var(--amber)}
+
+/* ─── SUMMARY BOX ─── */
+.sbox{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:10px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.srow:last-child{border-bottom:none}
+.srow .sl{color:var(--text2);font-size:13px}
+.srow .sv{font-family:var(--mono);font-size:13px;font-weight:500}
+.stotal{
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);
+  border-radius:7px;padding:12px 14px;margin-top:8px;
+}
+.stotal .sl{font-weight:600;font-size:14px}
+.stotal .sv{font-family:var(--mono);font-size:18px;color:var(--blue);font-weight:600}
+
+/* ─── ALERT ─── */
+.alert{border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;display:flex;align-items:center;gap:8px}
+.alert-blue{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#93c5fd}
+.alert-green{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:#86efac}
+.alert-amber{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:#fcd34d}
+.alert-red{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5}
+
+/* ─── PROGRESS ─── */
+.pbar-wrap{margin:5px 0}
+.pbar-head{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:3px}
+.pbar{height:3px;background:var(--border);border-radius:2px}
+.pbar-fill{height:100%;border-radius:2px;transition:width .4s}
+
+/* ─── STOCK ITEMS ─── */
+.stock-list{display:grid;gap:6px;margin-top:10px}
+.stock-item{
+  background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;display:flex;align-items:center;gap:10px;
+}
+.si-code{font-family:var(--mono);font-size:10px;color:var(--text3);width:52px;flex-shrink:0}
+.si-name{flex:1;font-size:12px}
+.si-qty{font-family:var(--mono);font-size:12px;color:var(--cyan);width:110px;text-align:right;flex-shrink:0}
+.si-val{font-family:var(--mono);font-size:12px;color:var(--amber);width:90px;text-align:right;flex-shrink:0}
+
+/* ─── SECTION TITLE ─── */
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.sec::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ─── MODAL ─── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.modal{
+  background:var(--s1);border:1px solid var(--border2);border-radius:14px;
+  padding:24px;max-width:480px;width:100%;
+}
+.modal-title{font-family:var(--display);font-size:16px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+.shortage-list{display:grid;gap:6px;margin-bottom:16px}
+.shortage-item{
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);
+  border-radius:7px;padding:10px 12px;font-size:12px;color:var(--red);
+  font-family:var(--mono);
+}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* ─── TOAST ─── */
+#toast{
+  position:fixed;bottom:20px;right:20px;background:var(--s2);
+  border:1px solid var(--border2);border-radius:8px;padding:10px 18px;
+  font-size:13px;z-index:999;display:none;
+  animation:toastIn .2s ease;pointer-events:none;
+}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ─── PERIOD OPENING ─── */
+.period-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);
+  color:var(--amber);padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;
+}
+
+@media(max-width:600px){
+  .main{padding:12px}
+  .fg{grid-template-columns:1fr}
+  .role-cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LOGIN ════════════════ -->
+<div id="login-screen">
+  <div class="lc">
+    <div class="lc-logo">
+      <div class="lc-icon">🌸</div>
+      <div class="lc-name">JASMINE</div>
+      <div class="lc-sub">DEPO YÖNETİM SİSTEMİ</div>
+    </div>
+    <label>Kullanıcı</label>
+    <select id="inp-user">
+      <option value="">— Seçin —</option>
+      <option value="muhammed">Muhammed</option>
+      <option value="volkan">Volkan</option>
+      <option value="alaaddin">Alaaddin</option>
+    </select>
+    <label>Şifre</label>
+    <input type="password" id="inp-pass" placeholder="••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="lc-btn" onclick="doLogin()">GİRİŞ YAP →</button>
+    <div class="lc-err" id="login-err">Hatalı şifre veya kullanıcı</div>
+  </div>
+</div>
+
+<!-- ════════════════ APP ════════════════ -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span style="font-size:18px">🌸</span>
+      <span class="topbar-logo">JASMINE</span>
+      
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbar-date"></span>
+      <button class="btn-logout" onclick="doLogout()">Çıkış</button>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav" id="main-nav"></div>
+
+  <!-- PAGES -->
+  <div class="main">
+
+    <!-- ── DASHBOARD (Manager only) ── -->
+    <div class="page" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card sc-blue"><div class="stat-label">Hammadde Değeri</div><div class="stat-val sv-blue" id="d-rawval">$0</div><div class="stat-sub" id="d-rawsub">—</div></div>
+        <div class="stat-card sc-green"><div class="stat-label">Hazır Ürün (Qıtaa)</div><div class="stat-val sv-green" id="d-fgqty">0</div><div class="stat-sub" id="d-fgsub">—</div></div>
+        <div class="stat-card sc-amber"><div class="stat-label">Toplam Üretim</div><div class="stat-val sv-amber" id="d-totprod">0</div><div class="stat-sub">koli üretildi</div></div>
+        <div class="stat-card sc-red"><div class="stat-label">Birim Maliyet</div><div class="stat-val sv-red" id="d-ucost">$0.000</div><div class="stat-sub" id="d-margin">—</div></div>
+        <div class="stat-card sc-cyan"><div class="stat-label">Net Kar (Satış)</div><div class="stat-val sv-cyan" id="d-profit">$0.00</div><div class="stat-sub" id="d-sold">0 koli satıldı</div></div>
+      </div>
+
+      <div class="sec">Son Hareketler</div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tarih/Saat</th><th>Tür</th><th>Açıklama</th><th>Miktar</th><th>Kayıt Eden</th></tr></thead>
+            <tbody id="d-log"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MAL ALIMI ── -->
+    <div class="page" id="page-receive">
+      <div class="alert alert-green" id="recv-alert">📥 Tedarikçiden gelen hammadde girişini kaydedin.</div>
+      <div class="alert alert-amber" id="recv-owner-alert" style="display:none">👁️ Salt okunur mod — kayıt yetkiniz yok.</div>
+      <div class="card">
+        <div class="card-title">Hammadde Giriş Formu</div>
+        <div class="fg">
+          <div class="fgroup">
+            <label>Malzeme</label>
+            <select id="r-mat" onchange="fillRecvUnit()">
+              <option value="">-- Seçin --</option>
+            </select>
+          </div>
+          <div class="fgroup">
+            <label>Birim</label>
+            <input id="r-unit" readonly style="color:var(--text3)">
+          </div>
+          <div class="fgroup">
+            <label>Gelen Miktar</label>
+            <input type="number" id="r-qty" placeholder="0" min="0" step="any">
+          </div>
+          <div class="fgroup">
+            <label>Birim Fiyat (USD)</label>
+            <input type="number" id="r-price" placeholder="0.000" min="0" step="any">
+          </div>
+          <div class="fgroup">
+            <label>Fatura No</label>
+            <input id="r-inv" placeholder="Fatura numarası">
+          </div>
+          <div class="fgroup">
+            <label>Tedarikçi</label>
+            <input id="r-sup" placeholder="Tedarikçi adı">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="saveReceive()">✅ Girişi Kaydet</button>
+          <button class="btn btn-ghost" onclick="clearR()">↺ Temizle</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Son Mal Alımları</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tarih</th><th>Malzeme</th><th>Miktar</th><th>B. Fiyat</th><th>Toplam</th><th>Tedarikçi</th><th>Fatura</th><th>Kaydeden</th></tr></thead>
+            <tbody id="r-hist"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ÜRETİM ── -->
+    <div class="page" id="page-production">
+      <div class="alert alert-blue">⚙️ Günlük üretim girişi — hammadde stoku otomatik güncellenir.</div>
+      <div class="card">
+        <div class="card-title">Günlük Üretim Formu</div>
+        <div class="fg">
+          <div class="fgroup">
+            <label>Tarih</label>
+            <input type="date" id="p-date">
+          </div>
+          <div class="fgroup">
+            <label>🏷️ Marka</label>
+            <select id="p-brand" onchange="onPBrandChange()">
+              <option value="">-- Marka Seçin --</option>
+              <option value="Jasmine">🌸 Jasmine</option>
+              <option value="Soqotra">🌺 Soqotra</option>
+              <option value="Almanya">🇩🇪 Almanya</option>
+            </select>
+          </div>
+          <div class="fgroup">
+            <label>🎨 Renk / Varyant</label>
+            <select id="p-color" onchange="previewProd()">
+              <option value="">-- Önce marka seçin --</option>
+            </select>
+          </div>
+          <div class="fgroup">
+            <label>Üretilen Qıtaa (قطعة)</label>
+            <input type="number" id="p-qty" placeholder="0" min="0" oninput="previewProd()">
+          </div>
+          <div class="fgroup">
+            <label>Vardiya</label>
+            <select id="p-shift">
+              <option value="Sabah">🌅 Sabah</option>
+              <option value="Akşam">🌙 Akşam</option>
+              <option value="Tam Gün">🔄 Tam Gün</option>
+            </select>
+          </div>
+          <div class="fgroup">
+            <label>Not</label>
+            <input id="p-note" placeholder="İsteğe bağlı">
+          </div>
+        </div>
+        <div class="sbox" id="p-preview" style="margin-top:12px">
+          <div class="srow"><span class="sl">Üretilecek Qıtaa (قطعة)</span><span class="sv" id="pp-qty" style="color:var(--text2)">0</span></div>
+          <div class="srow"><span class="sl">İçerdiği Mendil</span><span class="sv" id="pp-mendil" style="color:var(--cyan)">0 adet</span></div>
+          <div class="srow"><span class="sl">Marka / Renk</span><span class="sv" id="pp-brand" style="color:var(--amber)">—</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="saveProd()">✅ Üretimi Kaydet</button>
+          <button class="btn btn-ghost" onclick="clearP()">↺ Temizle</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Üretim Geçmişi</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tarih</th><th>Marka</th><th>Renk</th><th>Vardiya</th><th>Qıtaa (قطعة)</th><th>Mendil</th><th>Not</th><th>Kaydeden</th></tr></thead>
+            <tbody id="p-hist"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SATIŞ / ÇIKIŞ (Manager only) ── -->
+    <div class="page" id="page-sales">
+      <div class="alert alert-amber">📦 Hazır ürün satış ve çıkış kaydı.</div>
+      <div class="card">
+        <div class="card-title">Satış / Çıkış Formu</div>
+        <div class="fg">
+          <div class="fgroup">
+            <label>Tarih</label>
+            <input type="date" id="s-date">
+          </div>
+          <div class="fgroup">
+            <label>Birim Türü</label>
+            <select id="s-unit" onchange="onSaleUnitChange()">
+              <option value="qitaa">🟦 Qıtaa — قطعة (100 mendil)</option>
+              <option value="karton">📦 Karton — كرتونة (12 qıtaa)</option>
+              <option value="bayt">🏭 Bayt — بيت (43 karton)</option>
+            </select>
+          </div>
+          <div class="fgroup">
+            <label>Miktar</label>
+            <input type="number" id="s-qty" placeholder="0" min="0" step="any" oninput="previewSale()">
+          </div>
+          <div class="fgroup">
+            <label>Birim Satış Fiyatı (USD)</label>
+            <input type="number" id="s-price" placeholder="1.00" value="1.00" step="any" oninput="previewSale()">
+          </div>
+          <div class="fgroup">
+            <label>Toplam Qıtaa</label>
+            <input type="text" id="s-total-qitaa" readonly style="color:var(--cyan);font-family:var(--mono)">
+          </div>
+          <div class="fgroup">
+            <label>Müşteri</label>
+            <input id="s-cust" placeholder="Müşteri adı">
+          </div>
+          <div class="fgroup">
+            <label>Belge No</label>
+            <input id="s-inv" placeholder="Fatura / sevk no">
+          </div>
+          <div class="fgroup">
+            <label>Not</label>
+            <input id="s-note" placeholder="Not">
+          </div>
+        </div>
+        <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px">
+            <div style="font-size:11px;color:var(--text3)">Toplam Qıtaa</div>
+            <div style="font-family:var(--mono);font-size:13px;color:var(--cyan)" id="sp-qitaa">0</div>
+            <div style="font-size:11px;color:var(--text3)">Toplam Mendil</div>
+            <div style="font-family:var(--mono);font-size:13px;color:var(--text2)" id="sp-mendil">0</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Maliyet</div>
+              <div class="sv-red" style="font-family:var(--mono);font-size:15px;font-weight:600" id="sp-cost">$0.00</div>
+            </div>
+            <div style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Satış Geliri</div>
+              <div class="sv-green" style="font-family:var(--mono);font-size:15px;font-weight:600" id="sp-rev">$0.00</div>
+            </div>
+            <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Brüt Kar</div>
+              <div class="sv-amber" style="font-family:var(--mono);font-size:15px;font-weight:600" id="sp-profit">$0.00</div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-amber" onclick="saveSale()">✅ Satışı Kaydet</button>
+          <button class="btn btn-ghost" onclick="clearS()">↺ Temizle</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Satış Geçmişi</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tarih</th><th>Miktar</th><th>Birim</th><th>B. Fiyat</th><th>Gelir</th><th>Maliyet</th><th>Kar</th><th>Müşteri</th><th>Belge</th></tr></thead>
+            <tbody id="s-hist"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STOK (Manager full / Keeper limited) ── -->
+    <div class="page" id="page-stock">
+      <div class="sec">Hammadde Stokları</div>
+      <div class="card">
+        <div class="stock-list" id="st-raw"></div>
+      </div>
+      <div class="sec">Hazır Ürün</div>
+      <div class="card">
+        <div class="sbox">
+          <div class="srow"><span class="sl">Hazır Ürün Stoku (قطعة)</span><span class="sv sv-green" id="st-fgqty">0 qıtaa</span></div>
+          <div class="srow"><span class="sl">Toplam Mendil</span><span class="sv sv-cyan" id="st-fgmendil">0 adet</span></div>
+          <div class="srow manager-only"><span class="sl">Birim Maliyet</span><span class="sv sv-red" id="st-ucost">$0.000</span></div>
+          <div class="stotal manager-only"><span class="sl">Toplam Stok Değeri</span><span class="sv" id="st-fgval">$0.00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MALİYET (Manager only) ── -->
+    <div class="page" id="page-cost">
+      <div class="card">
+        <div class="card-title">Dönem Başı Bakiyesi</div>
+        <div class="sbox">
+          <div class="srow"><span class="sl">Dönem başı hammadde değeri</span><span class="sv sv-amber" id="c-initraw">$36,374.55</span></div>
+          <div class="srow"><span class="sl">Dönem başı hazır ürün (4,200 qıtaa = 350 karton)</span><span class="sv sv-amber" id="c-initfg">$3,453.96</span></div>
+          <div class="stotal"><span class="sl">Dönem Başı Toplam Varlık</span><span class="sv">$39,828.51</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Birim Maliyet Dağılımı — 1 Koli (100 mendil)</div>
+        <div class="sbox" id="c-breakdown"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Özet</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;margin-bottom:6px">Birim Maliyet</div>
+            <div class="sv-red" style="font-family:var(--mono);font-size:22px;font-weight:600" id="c-ucost">$0.000</div>
+          </div>
+          <div style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;margin-bottom:6px">Satış Fiyatı</div>
+            <div class="sv-green" style="font-family:var(--mono);font-size:22px;font-weight:600">$1.000</div>
+          </div>
+          <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;margin-bottom:6px">Kar Marjı</div>
+            <div class="sv-amber" style="font-family:var(--mono);font-size:22px;font-weight:600" id="c-margin">%0</div>
+          </div>
+        </div>
+        <div class="sbox" style="margin-top:12px" id="c-summary"></div>
+      </div>
+    </div>
+
+    <!-- ── HAREKETLER ── -->
+    <div class="page" id="page-log">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="log-filter" onchange="renderLog()" style="background:var(--s2);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:8px 12px;font-size:12px;font-family:var(--font)">
+            <option value="all">Tüm Hareketler</option>
+            <option value="in">Mal Alımı</option>
+            <option value="production">Üretim</option>
+            <option value="sale">Satış</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📥 CSV</button>
+        </div>
+        <div id="log-toolbar-manager" style="display:none">
+          <button class="btn btn-ghost btn-sm" style="border-color:var(--red);color:var(--red)" onclick="if(confirm('Tüm kayıtlar silinsin mi?')){clearAll()}">🗑️ Sıfırla</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Tarih/Saat</th><th>Tür</th><th>Açıklama</th><th>Miktar</th><th>Belge</th><th>Kaydeden</th><th>Not</th><th></th></tr></thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ── RAPORLAR ── -->
+    <div class="page" id="page-reports">
+
+      <!-- Filtre Araç Çubuğu -->
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="fgroup" style="flex:1;min-width:140px">
+            <label>Rapor Türü</label>
+            <select id="rep-type" onchange="renderReport()">
+              <option value="suppliers">🏭 Tedarikçilerden Alınanlar</option>
+              <option value="production">⚙️ Üretim Raporu</option>
+              <option value="sales">📦 Satış Raporu</option>
+              <option value="stock">🗄️ Stok Durumu</option>
+              <option value="all">📋 Tüm Hareketler</option>
+            </select>
+          </div>
+          <div class="fgroup" style="min-width:130px">
+            <label>Başlangıç Tarihi</label>
+            <input type="date" id="rep-from" onchange="renderReport()">
+          </div>
+          <div class="fgroup" style="min-width:130px">
+            <label>Bitiş Tarihi</label>
+            <input type="date" id="rep-to" onchange="renderReport()">
+          </div>
+          <div style="display:flex;gap:8px;padding-bottom:1px">
+            <button class="btn btn-ghost btn-sm" onclick="clearRepFilters()">✕ Temizle</button>
+            <button class="btn btn-ghost btn-sm" onclick="printReport()">🖨️ Yazdır</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportRepPDF()">📄 PDF</button>
+            <button class="btn btn-green btn-sm" onclick="exportRepExcel()">📊 Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Özet Kartlar -->
+      <div class="stat-grid" id="rep-stats" style="margin-bottom:14px"></div>
+
+      <!-- Tablo -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="card-title" id="rep-title" style="margin-bottom:0">Rapor</div>
+          <div style="font-size:11px;color:var(--text3)" id="rep-count"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="rep-table">
+            <thead id="rep-thead"></thead>
+            <tbody id="rep-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<!-- STOCK WARNING MODAL -->
+<div class="modal-overlay" id="stock-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-title">⚠️ Yetersiz Hammadde!</div>
+    <div class="modal-sub" id="modal-sub">Bu üretim için yeterli stok yok:</div>
+    <div class="shortage-list" id="modal-shortages"></div>
+    <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:7px;padding:10px 12px;font-size:12px;color:var(--amber);margin-bottom:16px">
+      ⚙️ Yine de kaydetmek istiyorsanız "Zorla Kaydet" seçeneğini kullanın. Eksik malzeme stok değeri 0 olarak işaretlenir.
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+      <button class="btn btn-amber" id="modal-force-btn">⚠️ Zorla Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  USERS
+// ═══════════════════════════════════════════════════
+const USERS = {
+  muhammed: { pass:'1234', role:'manager', name:'Muhammed (Müdür)' },
+  volkan:   { pass:'1234', role:'keeper',  name:'Volkan (Depo)' },
+  alaaddin: { pass:'1234', role:'owner',   name:'Alaaddin Bey (İşveren)' },
+};
+
+// ═══════════════════════════════════════════════════
+//  MATERIALS
+// ═══════════════════════════════════════════════════
+const MATS = [
+  // Rulo Naylon — marka ayrı
+  { code:'2009-JAS', name:'Rulo Naylon — Jasmine',      unit:'G',    price:0.0039      },
+  { code:'2009-SOQ', name:'Rulo Naylon — Soqotra',      unit:'G',    price:0.0039      },
+  { code:'2009-ALM', name:'Rulo Naylon — Almanya',      unit:'G',    price:0.0039      },
+  // Kapak Etiketi — marka ayrı
+  { code:'2005-JAS', name:'Kapak Etiketi — Jasmine',    unit:'ADET', price:0.01046     },
+  { code:'2005-SOQ', name:'Kapak Etiketi — Soqotra',    unit:'ADET', price:0.01046     },
+  { code:'2005-ALM', name:'Kapak Etiketi — Almanya',    unit:'ADET', price:0.01046     },
+  // FJ05 — marka ayrı
+  { code:'2004-JAS', name:"FJ05 Koli (12'li) — Jasmine", unit:'ADET', price:0.557440    },
+  { code:'2004-SOQ', name:"FJ05 Koli (12'li) — Soqotra", unit:'ADET', price:0.557440    },
+  { code:'2004-ALM', name:"FJ05 Koli (12'li) — Almanya", unit:'ADET', price:0.557440    },
+  // Ortak malzemeler
+  { code:'2014',     name:'Caps (Kapak)',                unit:'ADET', price:0.017       },
+  { code:'2010',     name:'Spunlace Kumaş 60GSM',       unit:'M',    price:0.025742574 },
+  { code:'2011',     name:'Oklu Open Sticker',          unit:'ADET', price:0.00465     },
+  { code:'2001',     name:'Vicopol AC',                 unit:'G',    price:0.011040    },
+  { code:'2002',     name:'VISURF CD 810',              unit:'G',    price:0.002300    },
+  { code:'2016',     name:'İzopropil Alkol',            unit:'G',    price:0.001250    },
+  { code:'2015W',    name:'Sabun — Beyaz',              unit:'G',    price:0.012000    },
+  { code:'2015L',    name:'Sabun — Lavanta',            unit:'G',    price:0.012000    },
+  { code:'2015M',    name:'Sabun — Mavi Cam',           unit:'G',    price:0.012000    },
+  { code:'2017',     name:'Palet',                      unit:'ADET', price:8.500000    },
+  { code:'2018',     name:'ETA 2080 Tutkal',            unit:'G',    price:0.004000    },
+];
+
+// BOM — maliyet hesabı değişmez
+const BOM = {
+  '2009':0.0507,'2005':0.01046,'2014':0.017,'2010':0.540594054,
+  '2011':0.00465,'2001':0.014352,'2002':0.0092,'2004':0.046453299,
+  '2016':0.01625,'2015W':0.03,'2017':0.016472868,'2018':0.0000004,
+  'FIXED':0.066
+};
+const UNIT_COST = Object.values(BOM).reduce((s,v)=>s+v,0);
+const MENDIL_PER_QITAA  = 100;
+const QITAA_PER_KARTON  = 12;
+const KARTON_PER_BAYT   = 43;
+const QITAA_PER_BAYT    = QITAA_PER_KARTON * KARTON_PER_BAYT;
+function toQitaa(qty,unit){ if(unit==='karton')return qty*QITAA_PER_KARTON; if(unit==='bayt')return qty*QITAA_PER_BAYT; return qty; }
+function unitPrice(basePrice,unit){ if(unit==='karton')return basePrice*QITAA_PER_KARTON; if(unit==='bayt')return basePrice*QITAA_PER_BAYT; return basePrice; }
+
+// Marka → naylon / kapak / fj05 kodları
+const BRAND_CODES = {
+  'Jasmine': { naylon:'2009-JAS', kapak:'2005-JAS', fj05:'2004-JAS' },
+  'Soqotra': { naylon:'2009-SOQ', kapak:'2005-SOQ', fj05:'2004-SOQ' },
+  'Almanya': { naylon:'2009-ALM', kapak:'2005-ALM', fj05:'2004-ALM' },
+};
+// Marka varyantları
+const BRAND_VARIANTS = {
+  'Jasmine': ['Yeşil','Mor'],
+  'Soqotra': ['Çiçek'],
+  'Almanya': ['Mavi','Yeşil'],
+};
+// Üretim recipe — ortak kısım
+const RECIPE_SHARED = {
+  '2014':1,'2010':21,'2011':1,
+  '2001':1.3,'2002':4,'2016':13,
+  '2015W':2.5,'2017':0.001938,'2018':0.0001
+};
+// Seçilen markaya göre tam recipe oluştur
+function buildRecipe(brand){
+  const bc = BRAND_CODES[brand];
+  if(!bc) return {...RECIPE_SHARED}; // ortak malzemeler sadece (marka seçilmemişse)
+  return {
+    ...RECIPE_SHARED,
+    [bc.naylon]: 13,
+    [bc.kapak]:  1,
+    [bc.fj05]:   0.083333,
+  };
+}
+
+// Jerd — yeni değerler
+const INIT_STOCK = {
+  '2009-JAS': 1131000,
+  '2009-SOQ':  391000,
+  '2009-ALM':  425000,
+  '2005-JAS':   50000,
+  '2005-SOQ':   31250,
+  '2005-ALM':   30000,
+  '2004-JAS':    4130,
+  '2004-SOQ':     380,
+  '2004-ALM':    1440,
+  '2014':  66000,
+  '2010': 375900,
+  '2011':  51000,
+  '2001': 900000,
+  '2002': 200000,
+  '2016':1500000,
+  '2015W': 30000,
+  '2015L': 32000,
+  '2015M': 10000,
+  '2017':     74,
+  '2018':  13000,
+};
+
+// ═══════════════════════════════════════════════════
+//  GOOGLE SHEETS SYNC
+// ═══════════════════════════════════════════════════
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyPksL0bZr7pz7uTmxFRxwTGOkeXIvPcx3Kuv7Ak4ez2DImMMmz9GBReYoylyF4uqPh/exec';
+const SHEET_NAME = 'Depo';
+
+let _syncTimer = null;
+let _isSyncing = false;
+
+function showSyncBadge(type){
+  let el = document.getElementById('syncBadge');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'syncBadge';
+    el.style.cssText = 'position:fixed;top:58px;right:14px;z-index:500;font-size:11px;padding:4px 12px;border-radius:20px;font-weight:600;transition:opacity .4s;';
+    document.body.appendChild(el);
+  }
+  if(type==='loading'){
+    el.style.opacity='1';
+    el.style.background='rgba(245,158,11,.15)';
+    el.style.border='1px solid rgba(245,158,11,.4)';
+    el.style.color='#fcd34d';
+    el.textContent='🔄 Kaydediliyor...';
+  } else if(type==='ok'){
+    el.style.opacity='1';
+    el.style.background='rgba(34,197,94,.12)';
+    el.style.border='1px solid rgba(34,197,94,.3)';
+    el.style.color='#86efac';
+    el.textContent='✅ Kaydedildi';
+    setTimeout(()=>{ el.style.opacity='0'; },2500);
+  } else {
+    el.style.opacity='1';
+    el.style.background='rgba(239,68,68,.12)';
+    el.style.border='1px solid rgba(239,68,68,.3)';
+    el.style.color='#fca5a5';
+    el.textContent='❌ Bağlantı hatası';
+  }
+}
+
+async function pushDB(d){
+  if(_isSyncing) return;
+  _isSyncing = true;
+  showSyncBadge('loading');
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action:'save', sheet: SHEET_NAME, payload: d }),
+      headers: { 'Content-Type': 'text/plain' }
+    });
+    showSyncBadge('ok');
+  } catch(err){
+    showSyncBadge('err');
+  }
+  _isSyncing = false;
+}
+
+async function pullDB(){
+  try {
+    const res = await fetch(SHEET_URL + '?sheet=' + SHEET_NAME + '&t=' + Date.now());
+    const text = await res.text();
+    if(!text || text === '{}' || text === '') return null;
+    return JSON.parse(text);
+  } catch(err){
+    return null;
+  }
+}
+
+function scheduleSync(d){
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(()=> pushDB(d), 600);
+}
+
+// تحديث تلقائي كل 30 ثانية
+setInterval(async ()=>{
+  if(!CURRENT_USER) return;
+  const fresh = await pullDB();
+  if(fresh){ DB = fresh; renderCurrentPage(); }
+}, 30000);
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+function initDB() {
+  return {
+    stock: {...INIT_STOCK},
+    fgStock: 4200,
+    totalProduced: 4200,
+    totalSold: 0,
+    totalRevenue: 0,
+    logs: []
+  };
+}
+function loadDB(){ return initDB(); }
+function saveDB(d){ DB = d; scheduleSync(d); }
+let DB = loadDB();
+let CURRENT_USER = null;
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+const $  = id => document.getElementById(id);
+const usd  = n => '$'+Number(n).toFixed(3);
+const usd2 = n => '$'+Number(n).toFixed(2);
+const fmt  = n => Number(n).toLocaleString('tr-TR');
+const today = () => new Date().toISOString().split('T')[0];
+const nowStr = () => new Date().toLocaleString('tr-TR');
+const pQty = s => { const n=parseInt((s||'0').replace(/[^0-9]/g,'')); return isNaN(n)?0:n; };
+
+function toast(msg, color='var(--green)'){
+  const t=$('toast'); t.textContent=msg; t.style.borderColor=color;
+  t.style.display='block';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.style.display='none',2600);
+}
+
+// ═══════════════════════════════════════════════════
+//  LOGIN / LOGOUT
+// ═══════════════════════════════════════════════════
+let selectedRole = null;
+function selectRole(r){
+  selectedRole = r;
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  $('rc-'+r).classList.add('selected');
+  $('login-form-title').textContent = r==='manager' ? 'Hoş Geldiniz' : 'Hoş Geldiniz';
+}
+
+async function doLogin(){
+  const user = $('inp-user').value.trim().toLowerCase();
+  const pass = $('inp-pass').value;
+  const u = USERS[user];
+  if(!u || u.pass!==pass){ $('login-err').style.display='block'; return; }
+  $('login-err').style.display='none';
+  CURRENT_USER = { ...u, username: user };
+  $('login-screen').style.display='none';
+  $('app').style.display='block';
+  buildNav();
+  setInterval(updateDate,60000); updateDate();
+
+  // حمّل البيانات من Google Sheets
+  showSyncBadge('loading');
+  const fresh = await pullDB();
+  if(fresh) DB = fresh;
+  showSyncBadge('ok');
+
+  showPage(CURRENT_USER.role==='keeper'?'receive':'dashboard');
+}
+
+function renderCurrentPage(){
+  const active = document.querySelector('.page.active');
+  if(!active) return;
+  const id = active.id.replace('page-','');
+  if(id==='dashboard') renderDash();
+  else if(id==='receive') renderRecvHist();
+  else if(id==='production') renderProdHist();
+  else if(id==='stock') renderStock();
+  else if(id==='log') renderLog();
+  else if(id==='cost') renderCost();
+  else if(id==='reports') renderReport();
+}
+
+function doLogout(){
+  CURRENT_USER=null;
+  $('login-screen').style.display='flex'; $('app').style.display='none';
+  $('inp-user').value=''; $('inp-pass').value='';
+}
+
+// ═══════════════════════════════════════════════════
+//  NAV BUILD
+// ═══════════════════════════════════════════════════
+const MANAGER_TABS = [
+  {id:'dashboard', label:'📊 Genel Bakış'},
+  {id:'receive',   label:'📥 Mal Alımı'},
+  {id:'production',label:'⚙️ Üretim'},
+  {id:'sales',     label:'📦 Satış'},
+  {id:'stock',     label:'🗄️ Stok'},
+  {id:'cost',      label:'💰 Maliyet'},
+  {id:'log',       label:'📋 Hareketler'},
+  {id:'reports',   label:'📊 Raporlar'},
+];
+const KEEPER_TABS = [
+  {id:'receive',   label:'📥 Mal Alımı'},
+  {id:'production',label:'⚙️ Üretim'},
+  {id:'stock',     label:'🗄️ Stok'},
+  {id:'log',       label:'📋 Hareketler'},
+  {id:'reports',   label:'📊 Raporlar'},
+];
+const OWNER_TABS = [
+  {id:'dashboard', label:'📊 Genel Bakış'},
+  {id:'stock',     label:'🗄️ Stok'},
+  {id:'cost',      label:'💰 Maliyet'},
+  {id:'log',       label:'📋 Hareketler'},
+  {id:'reports',   label:'📊 Raporlar'},
+];
+
+function buildNav(){
+  const tabs = CURRENT_USER.role==='manager' ? MANAGER_TABS : CURRENT_USER.role==='owner' ? OWNER_TABS : KEEPER_TABS;
+  const nav = $('main-nav');
+  nav.innerHTML = tabs.map(t=>`<button class="nav-btn" onclick="showPage('${t.id}')" data-page="${t.id}">${t.label}</button>`).join('');
+  // Role badge
+  const badge = $('role-badge');
+  badge.classList.remove('keeper','owner');
+  if(CURRENT_USER.role==='keeper'){ badge.textContent='Depo Görevlisi'; badge.classList.add('keeper'); }
+  else if(CURRENT_USER.role==='owner'){ badge.textContent='Şirket Sahibi'; badge.classList.add('owner'); }
+  else { badge.textContent='Müdür'; }
+  // Manager-only elements
+  document.querySelectorAll('.manager-only').forEach(el=>{
+    el.style.display = CURRENT_USER.role==='manager' ? '' : 'none';
+  });
+  // Manager log toolbar
+  if($('log-toolbar-manager'))
+    $('log-toolbar-manager').style.display = CURRENT_USER.role==='manager'?'block':'none';
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  const pg=$('page-'+p); if(!pg)return;
+  pg.classList.add('active');
+  const btn=document.querySelector(`[data-page="${p}"]`); if(btn)btn.classList.add('active');
+  if(p==='dashboard') renderDash();
+  if(p==='stock') renderStock();
+  if(p==='cost') renderCost();
+  if(p==='log') renderLog();
+  if(p==='receive'){
+    renderRecvHist();
+    const isOwner=CURRENT_USER.role==='owner';
+    $('recv-alert').style.display=isOwner?'none':'flex';
+    $('recv-owner-alert').style.display=isOwner?'flex':'none';
+    document.querySelectorAll('#page-receive .btn-row').forEach(el=>el.style.display=isOwner?'none':'flex');
+    document.querySelectorAll('#page-receive .fg').forEach(el=>el.style.display=isOwner?'none':'grid');
+    document.querySelectorAll('#page-receive .card-title').forEach((el,i)=>{ if(i===0) el.style.display=isOwner?'none':'block'; });
+  }
+  if(p==='production'){
+    renderProdHist();
+    const isOwner=CURRENT_USER.role==='owner';
+    document.querySelectorAll('#page-production .btn-row').forEach(el=>el.style.display=isOwner?'none':'flex');
+    document.querySelectorAll('#page-production .fg').forEach(el=>el.style.display=isOwner?'none':'grid');
+    document.querySelectorAll('#page-production .sbox').forEach(el=>el.style.display=isOwner?'none':'block');
+  }
+  if(p==='sales') renderSaleHist();
+  if(p==='reports'){ initRepDates(); renderReport(); }
+}
+
+function updateDate(){
+  $('topbar-date').textContent = new Date().toLocaleString('tr-TR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT FORMS
+// ═══════════════════════════════════════════════════
+(function initForms(){
+  const sel=$('r-mat');
+  MATS.forEach(m=>{ const o=document.createElement('option'); o.value=m.code; o.textContent=`[${m.code}] ${m.name}`; sel.appendChild(o); });
+  $('p-date').value=today(); $('s-date').value=today();
+})();
+
+function fillRecvUnit(){
+  const m=MATS.find(x=>x.code===$('r-mat').value);
+  $('r-unit').value=m?m.unit:''; if(m)$('r-price').value=m.price;
+}
+
+// ═══════════════════════════════════════════════════
+//  RECEIVE
+// ═══════════════════════════════════════════════════
+function saveReceive(){
+  const code=$('r-mat').value, qty=parseFloat($('r-qty').value), price=parseFloat($('r-price').value);
+  const inv=$('r-inv').value, sup=$('r-sup').value;
+  if(!code||!qty||!price){ toast('⚠️ Zorunlu alanları doldurun','var(--amber)'); return; }
+  const m=MATS.find(x=>x.code===code);
+  DB.stock[code]=(DB.stock[code]||0)+qty;
+  DB.logs.unshift({
+    id:Date.now(), ts:nowStr(), type:'in', doc:inv,
+    desc:`[${code}] ${m.name}`,
+    qty:`+${fmt(qty)} ${m.unit}`,
+    note: sup?`Tedarikçi: ${sup}`:'',
+    user: CURRENT_USER.name
+  });
+  saveDB(DB); renderRecvHist();
+  toast(`✅ ${m.name} — ${fmt(qty)} ${m.unit} eklendi`);
+  clearR();
+}
+function clearR(){ $('r-mat').value=''; $('r-unit').value=''; $('r-qty').value=''; $('r-price').value=''; $('r-inv').value=''; $('r-sup').value=''; }
+function renderRecvHist(){
+  const rows=DB.logs.filter(l=>l.type==='in');
+  $('r-hist').innerHTML=rows.length?rows.map(l=>`<tr>
+    <td style="color:var(--text3);font-size:11px">${l.ts}</td>
+    <td>${l.desc}</td>
+    <td style="font-family:var(--mono);color:var(--green)">${l.qty}</td>
+    <td style="font-family:var(--mono)">—</td>
+    <td style="font-family:var(--mono)">—</td>
+    <td style="color:var(--text2)">${l.note||'—'}</td>
+    <td style="color:var(--text2)">${l.doc||'—'}</td>
+    <td style="color:var(--text3)">${l.user}</td>
+  </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:18px">Kayıt yok</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════
+//  PRODUCTION
+// ═══════════════════════════════════════════════════
+function onPBrandChange(){
+  const brand = $('p-brand').value;
+  const colorSel = $('p-color');
+  if(!brand){ colorSel.innerHTML='<option value="">-- Önce marka seçin --</option>'; previewProd(); return; }
+  const variants = BRAND_VARIANTS[brand]||[];
+  colorSel.innerHTML='<option value="">-- Renk Seçin --</option>'+variants.map(v=>`<option value="${v}">${v}</option>`).join('');
+  previewProd();
+}
+function previewProd(){
+  const q=parseInt($('p-qty').value)||0;
+  const brand=$('p-brand').value, color=$('p-color').value;
+  $('pp-qty').textContent=fmt(q)+' qıtaa';
+  $('pp-mendil').textContent=fmt(q*MENDIL_PER_QITAA)+' adet';
+  $('pp-brand').textContent=brand?(brand+(color?' — '+color:'')):'—';
+}
+function saveProd(){
+  const qty=parseInt($('p-qty').value), date=$('p-date').value;
+  const shift=$('p-shift').value, note=$('p-note').value;
+  const brand=$('p-brand').value, color=$('p-color').value;
+  if(!qty||qty<=0){ toast('⚠️ Geçerli miktar girin','var(--amber)'); return; }
+  if(!brand){ toast('⚠️ Marka seçin','var(--amber)'); return; }
+  if(!color){ toast('⚠️ Renk seçin','var(--amber)'); return; }
+  const recipe=buildRecipe(brand);
+  const shortages=[];
+  for(const [code,perUnit] of Object.entries(recipe)){
+    const needed=perUnit*qty, have=DB.stock[code]||0;
+    if(needed>have){
+      const mat=MATS.find(m=>m.code===code);
+      shortages.push(`⚠️ ${mat?mat.name:code}: Gerekli ${fmt(needed)} ${mat?mat.unit:''} — Stokta ${fmt(have)} ${mat?mat.unit:''}`);
+    }
+  }
+  if(shortages.length>0){ showStockWarning(shortages,qty,date,shift,note); return; }
+  _commitProd(qty,date,shift,note,brand,color,recipe,false);
+}
+function _commitProd(qty,date,shift,note,brand,color,recipe,forced){
+  for(const [code,perUnit] of Object.entries(recipe)){
+    DB.stock[code]=Math.max(0,(DB.stock[code]||0)-perUnit*qty);
+  }
+  DB.fgStock=(DB.fgStock||0)+qty;
+  DB.totalProduced=(DB.totalProduced||0)+qty;
+  DB.logs.unshift({
+    id:Date.now(), ts:nowStr(), type:'production', doc:date,
+    desc:`Üretim — ${shift} Vardiyası${forced?' ⚠️ Eksik Stokla':''}`,
+    qty:`+${fmt(qty)} qıtaa`,
+    brand, color,
+    note:(forced?'⚠️ Eksik hammadde ile üretildi | ':'')+(note||''),
+    user:CURRENT_USER.name
+  });
+  saveDB(DB); renderProdHist();
+  toast(`✅ ${fmt(qty)} qıtaa — ${brand} ${color}`,'var(--blue)');
+  clearP();
+}
+function clearP(){
+  $('p-qty').value=''; $('p-note').value='';
+  $('p-brand').value='';
+  $('p-color').innerHTML='<option value="">-- Önce marka seçin --</option>';
+  previewProd();
+}
+function renderProdHist(){
+  const rows=DB.logs.filter(l=>l.type==='production');
+  $('p-hist').innerHTML=rows.length?rows.map(l=>{
+    const q=pQty(l.qty);
+    return `<tr>
+      <td>${l.doc}</td>
+      <td style="color:var(--amber);font-weight:600">${l.brand||'—'}</td>
+      <td style="color:var(--cyan)">${l.color||'—'}</td>
+      <td style="color:var(--text2)">${l.desc.replace('Üretim — ','')}</td>
+      <td style="font-family:var(--mono);color:var(--blue)">${fmt(q)} qıtaa</td>
+      <td style="font-family:var(--mono);color:var(--cyan)">${fmt(q*MENDIL_PER_QITAA)}</td>
+      <td style="color:var(--text2)">${l.note||'—'}</td>
+      <td style="color:var(--text3)">${l.user}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:18px">Kayıt yok</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════
+//  SALES
+// ═══════════════════════════════════════════════════
+function onSaleUnitChange(){
+  const unit=$('s-unit').value;
+  const prices={qitaa:1.000, karton:12.000, bayt:516.000};
+  $('s-price').value=prices[unit].toFixed(3);
+  previewSale();
+}
+function previewSale(){
+  const qty=parseFloat($('s-qty').value)||0;
+  const unit=$('s-unit').value;
+  const price=parseFloat($('s-price').value)||0;
+  const totalQ=toQitaa(qty,unit);
+  const cost=totalQ*UNIT_COST, rev=totalQ*price/qty*qty, revenue=qty*price;
+  const profit=revenue-cost;
+  $('s-total-qitaa').value=fmt(totalQ)+' qıtaa = '+fmt(totalQ*MENDIL_PER_QITAA)+' mendil';
+  $('sp-qitaa').textContent=fmt(totalQ)+' qıtaa';
+  $('sp-mendil').textContent=fmt(totalQ*MENDIL_PER_QITAA)+' adet';
+  $('sp-cost').textContent=usd2(cost);
+  $('sp-rev').textContent=usd2(revenue);
+  $('sp-profit').textContent=usd2(profit);
+}
+function saveSale(){
+  const qty=parseFloat($('s-qty').value), price=parseFloat($('s-price').value)||1;
+  const unit=$('s-unit').value;
+  const cust=$('s-cust').value, inv=$('s-inv').value, note=$('s-note').value, date=$('s-date').value;
+  if(!qty||qty<=0){ toast('⚠️ Geçerli miktar girin','var(--amber)'); return; }
+  const totalQ=toQitaa(qty,unit);
+  if(totalQ>(DB.fgStock||0)){ toast(`⚠️ Yetersiz stok! Mevcut: ${fmt(DB.fgStock)} qıtaa`,'var(--red)'); return; }
+  const revenue=qty*price, cost=totalQ*UNIT_COST, profit=revenue-cost;
+  const unitLabels={qitaa:'qıtaa',karton:'karton',bayt:'bayt'};
+  DB.fgStock-=totalQ; DB.totalSold=(DB.totalSold||0)+totalQ; DB.totalRevenue=(DB.totalRevenue||0)+revenue;
+  DB.logs.unshift({
+    id:Date.now(), ts:nowStr(), type:'sale', doc:inv,
+    desc:`Satış${cust?' — '+cust:''}`,
+    qty:`-${fmt(qty)} ${unitLabels[unit]} (${fmt(totalQ)} qıtaa)`,
+    note:`Gelir: ${usd2(revenue)} | Kar: ${usd2(profit)}${note?' | '+note:''}`,
+    user:CURRENT_USER.name,
+    totalQitaa:totalQ, saleUnit:unit, unitPrice:price
+  });
+  saveDB(DB); renderSaleHist();
+  toast(`✅ ${fmt(qty)} ${unitLabels[unit]} satış — Gelir: ${usd2(revenue)}`);
+  clearS();
+}
+function clearS(){ $('s-qty').value=''; $('s-note').value=''; $('s-cust').value=''; $('s-inv').value=''; $('s-unit').value='qitaa'; $('s-price').value='1.000'; $('s-total-qitaa').value=''; previewSale(); }
+function renderSaleHist(){
+  const rows=DB.logs.filter(l=>l.type==='sale');
+  $('s-hist').innerHTML=rows.length?rows.map(l=>{
+    const tq=l.totalQitaa||pQty(l.qty);
+    const noteRev=l.note&&l.note.includes('Gelir:')?parseFloat(l.note.split('Gelir:')[1].split('|')[0].replace('$',''))||0:tq;
+    const rev=l.totalQitaa?(l.unitPrice||1)*(pQty(l.qty)):tq;
+    const cost=tq*UNIT_COST, profit=noteRev-cost;
+    const unitLabel={qitaa:'Qıtaa',karton:'Karton',bayt:'Bayt'}[l.saleUnit||'qitaa']||'Qıtaa';
+    return `<tr>
+      <td>${l.doc||l.ts.split(',')[0]}</td>
+      <td style="font-family:var(--mono);color:var(--red)">${l.qty}</td>
+      <td style="font-family:var(--mono);color:var(--text2)">${unitLabel}</td>
+      <td style="font-family:var(--mono)">${usd2(l.unitPrice||1)}</td>
+      <td style="font-family:var(--mono);color:var(--green)">${usd2(noteRev||tq)}</td>
+      <td style="font-family:var(--mono)">${usd2(cost)}</td>
+      <td style="font-family:var(--mono);color:var(--amber)">${usd2(profit)}</td>
+      <td style="color:var(--text2)">${l.desc.replace('Satış — ','').replace('Satış','—')}</td>
+      <td style="color:var(--text2)">${l.doc||'—'}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:18px">Kayıt yok</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════
+//  STOCK
+// ═══════════════════════════════════════════════════
+function renderStock(){
+  const isManager=CURRENT_USER.role==='manager'||CURRENT_USER.role==='owner';
+  const maxV=Math.max(...MATS.map(m=>(DB.stock[m.code]||0)*m.price),1);
+  $('st-raw').innerHTML=MATS.map(m=>{
+    const qty=DB.stock[m.code]||0, val=qty*m.price;
+    const initQ=INIT_STOCK[m.code]||1;
+    const pct=Math.min(100,Math.round(qty/Math.max(initQ,1)*100));
+    const col=pct>60?'var(--green)':pct>25?'var(--amber)':'var(--red)';
+    return `<div class="stock-item">
+      <div class="si-code">${m.code}</div>
+      <div class="si-name">
+        <div style="font-size:12px;margin-bottom:3px">${m.name}</div>
+        <div class="pbar-wrap"><div class="pbar-head"><span>${pct}% kaldı</span></div>
+        <div class="pbar"><div class="pbar-fill" style="width:${pct}%;background:${col}"></div></div></div>
+      </div>
+      <div class="si-qty">${fmt(qty)} ${m.unit}</div>
+      ${isManager?`<div class="si-val">${usd2(val)}</div>`:''}
+    </div>`;
+  }).join('');
+  const fg=DB.fgStock||0;
+  $('st-fgqty').textContent=fmt(fg)+' qıtaa';
+  $('st-fgmendil').textContent=fmt(fg*MENDIL_PER_QITAA)+' adet';
+  if(isManager){
+    $('st-ucost').textContent=usd(UNIT_COST);
+    $('st-fgval').textContent=usd2((DB.fgStock||0)*UNIT_COST);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  DASHBOARD (Manager)
+// ═══════════════════════════════════════════════════
+function renderDash(){
+  let rawVal=0; MATS.forEach(m=>rawVal+=(DB.stock[m.code]||0)*m.price);
+  $('d-rawval').textContent=usd2(rawVal);
+  $('d-rawsub').textContent=MATS.length+' kalem hammadde';
+  $('d-fgqty').textContent=fmt(DB.fgStock||0)+' koli';
+  $('d-fgsub').textContent=fmt((DB.fgStock||0)*MENDIL_PER_QITAA)+' mendil değeri: '+usd2((DB.fgStock||0)*UNIT_COST);
+  $('d-totprod').textContent=fmt(DB.totalProduced||0);
+  $('d-ucost').textContent=usd(UNIT_COST);
+  const m=((1-UNIT_COST)*100).toFixed(1);
+  $('d-margin').textContent='Kar marjı: %'+m+' | 100 mendil/koli';
+  const netProfit=(DB.totalRevenue||0)-(DB.totalSold||0)*UNIT_COST;
+  $('d-profit').textContent=usd2(netProfit);
+  $('d-sold').textContent=fmt(DB.totalSold||0)+' koli satıldı';
+  // Log
+  const tb=$('d-log');
+  const logs=DB.logs.slice(0,10);
+  tb.innerHTML=logs.length?logs.map(l=>`<tr>
+    <td style="font-size:11px;color:var(--text3)">${l.ts}</td>
+    <td>${typeTag(l.type)}</td>
+    <td>${l.desc}</td>
+    <td style="font-family:var(--mono)">${l.qty}</td>
+    <td style="color:var(--text3);font-size:11px">${l.user}</td>
+  </tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">Henüz işlem yok</td></tr>';
+}
+
+function typeTag(t){
+  const m={in:'<span class="tag t-in">GİRİŞ</span>',production:'<span class="tag t-prod">ÜRETİM</span>',sale:'<span class="tag t-sale">SATIŞ</span>'};
+  return m[t]||t;
+}
+
+// ═══════════════════════════════════════════════════
+//  COST (Manager)
+// ═══════════════════════════════════════════════════
+function renderCost(){
+  const bomLabels={
+    '2009':'Ambalaj (13G)','2005':'Etiket (1 ADET)','2014':'Kapak (1 ADET)',
+    '2010':'Spunlace Kumaş (21M — 100 mendil)','2011':'Stiker (1 ADET)',
+    '2001':'Vicopol AC (1.3G)','2002':'VISURF CD 810 (4G)','2004':'FJ05 Temizleyici (0.083 ADET)',
+    '2016':'İzopropil Alkol (13G)','2015W':'Beyaz Sabun (2.5G)',
+    '2017':'Palet payı','2018':'Tutkal (0.0001G)',
+    'FIXED':'Sabit Giderler (Kira+Maaş+Faturalar)'
+  };
+  let html='';
+  for(const [code,val] of Object.entries(BOM)){
+    const pct=(val/UNIT_COST*100).toFixed(1);
+    html+=`<div class="srow">
+      <span class="sl">${bomLabels[code]||code}</span>
+      <span class="sv" style="color:${code==='FIXED'?'var(--amber)':'var(--text2)'}">
+        <span style="color:var(--amber)">${usd(val)}</span>
+        <span style="font-size:10px;color:var(--text3);margin-left:6px">%${pct}</span>
+      </span>
+    </div>`;
+  }
+  html+=`<div class="stotal" style="margin-top:8px"><span class="sl">Birim Toplam Maliyet</span><span class="sv">${usd(UNIT_COST)}</span></div>`;
+  $('c-breakdown').innerHTML=html;
+  $('c-ucost').textContent=usd(UNIT_COST);
+  $('c-margin').textContent='%'+((1-UNIT_COST)*100).toFixed(2);
+  // Summary
+  const tp=DB.totalProduced||4200, ts=DB.totalSold||0, tr=DB.totalRevenue||0;
+  $('c-summary').innerHTML=`
+    <div class="srow"><span class="sl">Toplam Üretilen</span><span class="sv sv-blue">${fmt(tp)} qıtaa</span></div>
+    <div class="srow"><span class="sl">Toplam Satılan</span><span class="sv sv-green">${fmt(ts)} qıtaa</span></div>
+    <div class="srow"><span class="sl">Mevcut Stok</span><span class="sv sv-amber">${fmt(DB.fgStock||0)} qıtaa</span></div>
+    <div class="srow"><span class="sl">Toplam Satış Geliri</span><span class="sv sv-green">${usd2(tr)}</span></div>
+    <div class="srow"><span class="sl">Toplam Üretim Maliyeti (${fmt(tp)} koli)</span><span class="sv sv-red">${usd2(tp*UNIT_COST)}</span></div>
+    <div class="stotal"><span class="sl">Net Kar (Gerçekleşen)</span><span class="sv">${usd2(tr-ts*UNIT_COST)}</span></div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  LOG
+// ═══════════════════════════════════════════════════
+function renderLog(){
+  const f=$('log-filter').value;
+  const rows=f==='all'?DB.logs:DB.logs.filter(l=>l.type===f);
+  const canDelete=CURRENT_USER.role==='manager';
+  $('log-body').innerHTML=rows.length?rows.map((l,i)=>`<tr>
+    <td style="font-family:var(--mono);color:var(--text3)">${rows.length-i}</td>
+    <td style="font-size:11px;color:var(--text3)">${l.ts}</td>
+    <td>${typeTag(l.type)}</td>
+    <td>${l.desc}</td>
+    <td style="font-family:var(--mono)">${l.qty}</td>
+    <td style="color:var(--text2)">${l.doc||'—'}</td>
+    <td style="color:var(--text3);font-size:11px">${l.user}</td>
+    <td style="color:var(--text2);font-size:11px">${l.note||'—'}</td>
+    <td>${canDelete?`<button onclick="if(confirm('Bu kayıt silinsin mi? Stok otomatik güncellenir.')){deleteLog(${l.id})}" style="background:transparent;border:1px solid rgba(239,68,68,.3);color:var(--red);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:11px">🗑️</button>`:''}</td>
+  </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">Kayıt bulunamadı</td></tr>';
+}
+
+function exportCSV(){
+  let csv='\uFEFF#,Tarih,Tür,Açıklama,Miktar,Belge,Kaydeden,Not\n';
+  DB.logs.forEach((l,i)=>{ csv+=`${i+1},"${l.ts}",${l.type},"${l.desc}","${l.qty}","${l.doc||''}","${l.user}","${l.note||''}"\n`; });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='hareketler_'+today()+'.csv'; a.click();
+  toast('📥 CSV indirildi');
+}
+
+function clearAll(){
+  DB = initDB(); saveDB(DB);
+  toast('🗑️ Tüm veriler sıfırlandı','var(--red)');
+  showPage('dashboard');
+}
+
+// ══════════════════════════════════════════════════
+//  STOCK WARNING MODAL
+// ══════════════════════════════════════════════════
+function showStockWarning(shortages, qty, date, shift, note){
+  $('modal-sub').textContent=`${fmt(qty)} qıtaa üretimi için yetersiz stok:`;
+  $('modal-shortages').innerHTML=shortages.map(s=>`<div class="shortage-item">${s}</div>`).join('');
+  $('modal-force-btn').onclick=()=>{ closeModal(); forceSaveProd(qty,date,shift,note); };
+  $('stock-modal').style.display='flex';
+}
+function closeModal(){ $('stock-modal').style.display='none'; }
+function forceSaveProd(qty,date,shift,note){
+  const brand=$('p-brand').value||'', color=$('p-color').value||'';
+  const recipe=buildRecipe(brand);
+  for(const [code,perUnit] of Object.entries(recipe)){
+    DB.stock[code]=Math.max(0,(DB.stock[code]||0)-perUnit*qty);
+  }
+  DB.fgStock=(DB.fgStock||0)+qty;
+  DB.totalProduced=(DB.totalProduced||0)+qty;
+  DB.logs.unshift({
+    id:Date.now(), ts:nowStr(), type:'production', doc:date,
+    desc:`Üretim — ${$('p-shift').value} Vardiyası ⚠️ Eksik Stokla`,
+    qty:`+${fmt(qty)} qıtaa`,
+    brand, color,
+    note:'⚠️ Eksik hammadde ile üretildi'+(note?' | '+note:''),
+    user:CURRENT_USER.name
+  });
+  saveDB(DB); renderProdHist();
+  toast(`⚠️ ${fmt(qty)} qıtaa zorla kaydedildi`,'var(--amber)');
+  clearP();
+}
+
+// ══════════════════════════════════════════════════
+//  DELETE LOG ENTRY
+// ══════════════════════════════════════════════════
+function deleteLog(id){
+  const log=DB.logs.find(l=>l.id===id);
+  if(!log) return;
+  // Reverse the effect
+  if(log.type==='in'){
+    // Reverse: find material code from desc
+    const code=log.desc.match(/\[(\w+)\]/)?.[1];
+    if(code){
+      const qty=parseFloat((log.qty||'0').replace(/[^0-9.]/g,''))||0;
+      DB.stock[code]=Math.max(0,(DB.stock[code]||0)-qty);
+    }
+  } else if(log.type==='production'){
+    const qty=pQty(log.qty);
+    const recipe=buildRecipe(log.brand||'');
+    for(const [code,perUnit] of Object.entries(recipe)){
+      DB.stock[code]=(DB.stock[code]||0)+perUnit*qty;
+    }
+    DB.fgStock=Math.max(0,(DB.fgStock||0)-qty);
+    DB.totalProduced=Math.max(0,(DB.totalProduced||0)-qty);
+  } else if(log.type==='sale'){
+    const qty=log.totalQitaa||pQty(log.qty);
+    DB.fgStock=(DB.fgStock||0)+qty;
+    DB.totalSold=Math.max(0,(DB.totalSold||0)-qty);
+    DB.totalRevenue=Math.max(0,(DB.totalRevenue||0)-(log.unitPrice||1)*qty);
+  }
+  DB.logs=DB.logs.filter(l=>l.id!==id);
+  saveDB(DB);
+  renderLog();
+  if(CURRENT_USER.role==='manager') renderDash();
+  toast('🗑️ Kayıt silindi','var(--red)');
+}
+
+// ═══════════════════════════════════════════════════
+//  REPORTS
+// ═══════════════════════════════════════════════════
+function initRepDates(){
+  if($('rep-from').value) return;
+  const now=new Date();
+  const firstDay=new Date(now.getFullYear(),now.getMonth(),1);
+  $('rep-from').value=firstDay.toISOString().split('T')[0];
+  $('rep-to').value=today();
+}
+
+function clearRepFilters(){
+  $('rep-from').value=''; $('rep-to').value='';
+  renderReport();
+}
+
+function filterByDate(logs){
+  const from=$('rep-from').value, to=$('rep-to').value;
+  return logs.filter(l=>{
+    const d=l.doc||l.ts.split(',')[0].split('.').reverse().join('-');
+    if(from && d < from) return false;
+    if(to   && d > to)   return false;
+    return true;
+  });
+}
+
+function renderReport(){
+  const type=$('rep-type').value;
+  if(type==='suppliers') renderRepSuppliers();
+  else if(type==='production') renderRepProduction();
+  else if(type==='sales') renderRepSales();
+  else if(type==='stock') renderRepStock();
+  else renderRepAll();
+}
+
+/* ── تقرير الموردين ── */
+function renderRepSuppliers(){
+  $('rep-title').textContent='🏭 Tedarikçilerden Alınanlar';
+  const rows = filterByDate(DB.logs.filter(l=>l.type==='in'));
+  $('rep-count').textContent=rows.length+' kayıt';
+
+  // إجماليات لكل مورد
+  const supplierMap={};
+  rows.forEach(l=>{
+    const sup=(l.note||'').replace('Tedarikçi: ','').split('|')[0].trim()||'Belirtilmemiş';
+    if(!supplierMap[sup]) supplierMap[sup]={count:0, items:[]};
+    supplierMap[sup].count++;
+    supplierMap[sup].items.push(l);
+  });
+  const supNames=Object.keys(supplierMap);
+
+  // Stat cards
+  $('rep-stats').innerHTML=`
+    <div class="stat-card sc-blue"><div class="stat-label">Toplam Alım</div><div class="stat-val sv-blue">${rows.length}</div><div class="stat-sub">kayıt</div></div>
+    <div class="stat-card sc-green"><div class="stat-label">Tedarikçi Sayısı</div><div class="stat-val sv-green">${supNames.length}</div><div class="stat-sub">farklı tedarikçi</div></div>
+    <div class="stat-card sc-amber"><div class="stat-label">Malzeme Çeşidi</div><div class="stat-val sv-amber">${new Set(rows.map(l=>l.desc)).size}</div><div class="stat-sub">farklı malzeme</div></div>
+  `;
+
+  $('rep-thead').innerHTML=`<tr><th>#</th><th>Tarih</th><th>Malzeme</th><th>Miktar</th><th>Tedarikçi</th><th>Fatura No</th><th>Kaydeden</th></tr>`;
+  $('rep-tbody').innerHTML=rows.length ? rows.map((l,i)=>`<tr>
+    <td style="color:var(--text3)">${i+1}</td>
+    <td style="color:var(--text3);font-size:11px">${l.ts}</td>
+    <td>${l.desc}</td>
+    <td style="font-family:var(--mono);color:var(--green)">${l.qty}</td>
+    <td style="color:var(--text2)">${(l.note||'').replace('Tedarikçi: ','').split('|')[0].trim()||'—'}</td>
+    <td style="color:var(--text2)">${l.doc||'—'}</td>
+    <td style="color:var(--text3);font-size:11px">${l.user}</td>
+  </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">Kayıt bulunamadı</td></tr>';
+}
+
+/* ── تقرير الإنتاج ── */
+function renderRepProduction(){
+  $('rep-title').textContent='⚙️ Üretim Raporu';
+  const rows = filterByDate(DB.logs.filter(l=>l.type==='production'));
+  $('rep-count').textContent=rows.length+' kayıt';
+  const totalQ=rows.reduce((s,l)=>s+pQty(l.qty),0);
+  $('rep-stats').innerHTML=`
+    <div class="stat-card sc-blue"><div class="stat-label">Toplam Üretim</div><div class="stat-val sv-blue">${fmt(totalQ)}</div><div class="stat-sub">qıtaa</div></div>
+    <div class="stat-card sc-cyan"><div class="stat-label">Toplam Mendil</div><div class="stat-val sv-cyan">${fmt(totalQ*100)}</div><div class="stat-sub">adet</div></div>
+    <div class="stat-card sc-amber"><div class="stat-label">Üretim Günü</div><div class="stat-val sv-amber">${rows.length}</div><div class="stat-sub">kayıt</div></div>
+  `;
+  $('rep-thead').innerHTML=`<tr><th>#</th><th>Tarih</th><th>Marka</th><th>Renk</th><th>Vardiya</th><th>Qıtaa</th><th>Mendil</th><th>Not</th><th>Kaydeden</th></tr>`;
+  $('rep-tbody').innerHTML=rows.length ? rows.map((l,i)=>{
+    const q=pQty(l.qty);
+    return `<tr>
+      <td style="color:var(--text3)">${i+1}</td>
+      <td style="color:var(--text3);font-size:11px">${l.doc||l.ts.split(',')[0]}</td>
+      <td style="color:var(--amber);font-weight:600">${l.brand||'—'}</td>
+      <td style="color:var(--cyan)">${l.color||'—'}</td>
+      <td>${l.desc.replace('Üretim — ','').replace(' Vardiyası','')}</td>
+      <td style="font-family:var(--mono);color:var(--blue)">${fmt(q)}</td>
+      <td style="font-family:var(--mono);color:var(--cyan)">${fmt(q*100)}</td>
+      <td style="color:var(--text2);font-size:11px">${l.note||'—'}</td>
+      <td style="color:var(--text3);font-size:11px">${l.user}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:20px">Kayıt bulunamadı</td></tr>';
+}
+
+/* ── تقرير المبيعات ── */
+function renderRepSales(){
+  $('rep-title').textContent='📦 Satış Raporu';
+  const rows = filterByDate(DB.logs.filter(l=>l.type==='sale'));
+  $('rep-count').textContent=rows.length+' kayıt';
+  const totalQ=rows.reduce((s,l)=>s+(l.totalQitaa||pQty(l.qty)),0);
+  const totalRev=rows.reduce((s,l)=>{
+    const noteRev=l.note&&l.note.includes('Gelir:')?parseFloat(l.note.split('Gelir:')[1].split('|')[0].replace('$',''))||0:0;
+    return s+(noteRev||0);
+  },0);
+  $('rep-stats').innerHTML=`
+    <div class="stat-card sc-red"><div class="stat-label">Toplam Satış</div><div class="stat-val sv-red">${fmt(totalQ)}</div><div class="stat-sub">qıtaa</div></div>
+    <div class="stat-card sc-green"><div class="stat-label">Toplam Gelir</div><div class="stat-val sv-green" style="font-size:18px">${usd2(totalRev)}</div><div class="stat-sub">USD</div></div>
+    <div class="stat-card sc-amber"><div class="stat-label">Toplam Kar</div><div class="stat-val sv-amber" style="font-size:18px">${usd2(totalRev-totalQ*UNIT_COST)}</div><div class="stat-sub">USD</div></div>
+  `;
+  $('rep-thead').innerHTML=`<tr><th>#</th><th>Tarih</th><th>Müşteri</th><th>Miktar</th><th>Gelir</th><th>Maliyet</th><th>Kar</th><th>Fatura</th><th>Kaydeden</th></tr>`;
+  $('rep-tbody').innerHTML=rows.length ? rows.map((l,i)=>{
+    const tq=l.totalQitaa||pQty(l.qty);
+    const noteRev=l.note&&l.note.includes('Gelir:')?parseFloat(l.note.split('Gelir:')[1].split('|')[0].replace('$',''))||0:tq;
+    const cost=tq*UNIT_COST, profit=noteRev-cost;
+    return `<tr>
+      <td style="color:var(--text3)">${i+1}</td>
+      <td style="color:var(--text3);font-size:11px">${l.doc||l.ts.split(',')[0]}</td>
+      <td style="color:var(--text2)">${l.desc.replace('Satış — ','').replace('Satış','—')}</td>
+      <td style="font-family:var(--mono);color:var(--red)">${l.qty}</td>
+      <td style="font-family:var(--mono);color:var(--green)">${usd2(noteRev)}</td>
+      <td style="font-family:var(--mono);color:var(--red)">${usd2(cost)}</td>
+      <td style="font-family:var(--mono);color:var(--amber)">${usd2(profit)}</td>
+      <td style="color:var(--text2)">${l.doc||'—'}</td>
+      <td style="color:var(--text3);font-size:11px">${l.user}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:20px">Kayıt bulunamadı</td></tr>';
+}
+
+/* ── تقرير الستوك ── */
+function renderRepStock(){
+  $('rep-title').textContent='🗄️ Güncel Stok Durumu';
+  $('rep-from').style.display='none'; $('rep-to').style.display='none';
+  $('rep-count').textContent=MATS.length+' malzeme';
+  let totalVal=0;
+  MATS.forEach(m=>totalVal+=(DB.stock[m.code]||0)*m.price);
+  $('rep-stats').innerHTML=`
+    <div class="stat-card sc-blue"><div class="stat-label">Toplam Malzeme Çeşidi</div><div class="stat-val sv-blue">${MATS.length}</div></div>
+    <div class="stat-card sc-amber"><div class="stat-label">Hammadde Değeri</div><div class="stat-val sv-amber" style="font-size:18px">${usd2(totalVal)}</div></div>
+    <div class="stat-card sc-green"><div class="stat-label">Hazır Ürün</div><div class="stat-val sv-green">${fmt(DB.fgStock||0)}</div><div class="stat-sub">qıtaa</div></div>
+  `;
+  $('rep-thead').innerHTML=`<tr><th>Kod</th><th>Malzeme Adı</th><th>Birim</th><th>Stok Miktarı</th><th>Birim Fiyat</th><th>Toplam Değer</th><th>Doluluk</th></tr>`;
+  $('rep-tbody').innerHTML=MATS.map(m=>{
+    const qty=DB.stock[m.code]||0, val=qty*m.price;
+    const initQ=INIT_STOCK[m.code]||1;
+    const pct=Math.min(100,Math.round(qty/Math.max(initQ,1)*100));
+    const col=pct>60?'var(--green)':pct>25?'var(--amber)':'var(--red)';
+    return `<tr>
+      <td style="font-family:var(--mono);color:var(--text3)">${m.code}</td>
+      <td>${m.name}</td>
+      <td style="color:var(--text3)">${m.unit}</td>
+      <td style="font-family:var(--mono);color:var(--cyan)">${fmt(qty)}</td>
+      <td style="font-family:var(--mono)">${usd(m.price)}</td>
+      <td style="font-family:var(--mono);color:var(--amber)">${usd2(val)}</td>
+      <td style="color:${col};font-weight:600">%${pct}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── تقرير كل الحركات ── */
+function renderRepAll(){
+  $('rep-title').textContent='📋 Tüm Hareketler';
+  $('rep-from').style.display=''; $('rep-to').style.display='';
+  const rows = filterByDate(DB.logs);
+  $('rep-count').textContent=rows.length+' kayıt';
+  const inC=rows.filter(l=>l.type==='in').length;
+  const pC=rows.filter(l=>l.type==='production').length;
+  const sC=rows.filter(l=>l.type==='sale').length;
+  $('rep-stats').innerHTML=`
+    <div class="stat-card sc-green"><div class="stat-label">Mal Alımı</div><div class="stat-val sv-green">${inC}</div></div>
+    <div class="stat-card sc-blue"><div class="stat-label">Üretim</div><div class="stat-val sv-blue">${pC}</div></div>
+    <div class="stat-card sc-amber"><div class="stat-label">Satış</div><div class="stat-val sv-amber">${sC}</div></div>
+  `;
+  $('rep-thead').innerHTML=`<tr><th>#</th><th>Tarih/Saat</th><th>Tür</th><th>Açıklama</th><th>Miktar</th><th>Belge</th><th>Kaydeden</th></tr>`;
+  $('rep-tbody').innerHTML=rows.length ? rows.map((l,i)=>`<tr>
+    <td style="color:var(--text3)">${i+1}</td>
+    <td style="color:var(--text3);font-size:11px">${l.ts}</td>
+    <td>${typeTag(l.type)}</td>
+    <td>${l.desc}</td>
+    <td style="font-family:var(--mono)">${l.qty}</td>
+    <td style="color:var(--text2)">${l.doc||'—'}</td>
+    <td style="color:var(--text3);font-size:11px">${l.user}</td>
+  </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">Kayıt bulunamadı</td></tr>';
+}
+
+/* ── طباعة ── */
+function printReport(){
+  const title=$('rep-title').textContent;
+  const from=$('rep-from').value, to=$('rep-to').value;
+  const period=from&&to?`${from} → ${to}`:(from?`${from} itibaren`:(to?`${to} kadar`:'Tüm Dönem'));
+  const thead=$('rep-thead').innerHTML;
+  const tbody=$('rep-tbody').innerHTML;
+  const stats=$('rep-stats').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>${title}</title>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:24px;color:#111;background:#fff}
+    h1{font-size:20px;margin:0 0 4px;color:#111}
+    .period{font-size:12px;color:#666;margin-bottom:16px}
+    .logo{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #e5e7eb}
+    .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#b8922a,#e8c96a);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .logo-name{font-size:20px;font-weight:800;letter-spacing:4px}
+    .stats{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+    .stat{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;min-width:120px}
+    .stat-l{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#9ca3af;margin-bottom:4px}
+    .stat-v{font-size:20px;font-weight:700;color:#111}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{background:#f3f4f6;padding:8px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;border-bottom:1px solid #e5e7eb}
+    td{padding:8px 10px;border-bottom:1px solid #f3f4f6;color:#374151}
+    tr:last-child td{border-bottom:none}
+    @media print{body{padding:12px}button{display:none!important}}
+    .print-btn{background:#111;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:13px;margin-bottom:16px}
+  </style>
+  </head><body>
+  <div class="logo">
+    <div class="logo-icon">🌸</div>
+    <div><div class="logo-name">JASMINE</div><div style="font-size:11px;color:#9ca3af">DEPO YÖNETİM SİSTEMİ</div></div>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨️ Yazdır</button>
+  <h1>${title}</h1>
+  <div class="period">Dönem: ${period} &nbsp;|&nbsp; Tarih: ${new Date().toLocaleDateString('tr-TR')}</div>
+  <div class="stats">${stats.replace(/class="stat-card[^"]*"/g,'class="stat"').replace(/class="stat-val[^"]*"/g,'class="stat-v"').replace(/class="stat-label"/g,'class="stat-l"').replace(/class="stat-sub"/g,'style="font-size:11px;color:#9ca3af"')}</div>
+  <table><thead>${thead}</thead><tbody>${tbody}</tbody></table>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ── PDF (طباعة كـ PDF) ── */
+function exportRepPDF(){
+  printReport();
+  toast('📄 Yazdır penceresinde "PDF olarak kaydet" seçin');
+}
+
+/* ── Excel ── */
+function exportRepExcel(){
+  const type=$('rep-type').value;
+  const title=$('rep-title').textContent;
+  const from=$('rep-from').value, to=$('rep-to').value;
+  const thead=$('rep-thead').querySelector('tr');
+  const tbody=$('rep-tbody').querySelectorAll('tr');
+
+  // Build CSV with BOM for Excel Arabic/Turkish support
+  let csv='﻿';
+  // Headers
+  const headers=[...thead.querySelectorAll('th')].map(th=>'"'+th.textContent.trim()+'"').join(',');
+  csv+=headers+'\n';
+  // Rows
+  tbody.forEach(tr=>{
+    const cells=[...tr.querySelectorAll('td')].map(td=>'"'+td.textContent.trim().replace(/"/g,'""')+'"').join(',');
+    csv+=cells+'\n';
+  });
+
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`jasmine_rapor_${type}_${today()}.csv`;
+  a.click();
+  toast('📊 Excel dosyası indirildi');
+}
+
+</script>
+</body>
+</html>
